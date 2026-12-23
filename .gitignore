@@ -1,0 +1,9 @@
+node_modules
+.npm-cache
+dist
+target
+src-tauri/gen
+raycast/src/shared
+raycast/raycast-env.d.ts
+build.log
+raycast.log

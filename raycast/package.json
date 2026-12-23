@@ -1,0 +1,108 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "markdown-task",
+  "title": "Markdown Task",
+  "description": "Tasks as Markdown files, one file per task",
+  "icon": "icon.png",
+  "author": "jnbp",
+  "platforms": [
+    "macOS",
+    "Windows"
+  ],
+  "categories": [
+    "Productivity"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "new",
+      "title": "New Task",
+      "subtitle": "Markdown Task",
+      "description": "Write a task as one sentence, selected text is taken over",
+      "mode": "view",
+      "keywords": [
+        "task",
+        "new",
+        "todo",
+        "neue aufgabe",
+        "aufgabe"
+      ],
+      "arguments": [
+        {
+          "name": "text",
+          "placeholder": "Offer by Friday #label !",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "today",
+      "title": "Today",
+      "subtitle": "Markdown Task",
+      "description": "What is on for today",
+      "mode": "view",
+      "keywords": [
+        "today",
+        "tasks",
+        "heute",
+        "aufgaben"
+      ]
+    },
+    {
+      "name": "search",
+      "title": "Search Tasks",
+      "subtitle": "Markdown Task",
+      "description": "Search all open tasks",
+      "mode": "view",
+      "keywords": [
+        "search",
+        "tasks",
+        "aufgaben suchen",
+        "suchen"
+      ]
+    },
+    {
+      "name": "done",
+      "title": "Finish Task",
+      "subtitle": "Markdown Task",
+      "description": "Pick a task and finish it with Enter",
+      "mode": "view",
+      "keywords": [
+        "done",
+        "finish",
+        "aufgabe erledigen",
+        "erledigt"
+      ]
+    },
+    {
+      "name": "waiting",
+      "title": "Waiting For",
+      "subtitle": "Markdown Task",
+      "description": "What others have promised you",
+      "mode": "view",
+      "keywords": [
+        "waiting",
+        "warten auf",
+        "warten"
+      ]
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^2.18.1",
+    "@raycast/utils": "^2.2.0",
+    "rrule": "^2.8.1",
+    "yaml": "^2.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.9.0"
+  },
+  "scripts": {
+    "prebuild": "node ../scripts/raycast-core.mjs",
+    "build": "ray build",
+    "predev": "node ../scripts/raycast-core.mjs",
+    "dev": "ray develop"
+  }
+}
