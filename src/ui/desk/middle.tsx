@@ -6,7 +6,6 @@ import { useGlide } from '../motion';
 import { Agenda } from '../parts/agenda';
 import { Entry } from '../parts/entry';
 import { Pager } from '../parts/pager';
-import { Icon } from '../icons';
 import { Ringing } from '../parts/reminders';
 import { Chasing } from '../parts/rounds';
 import { Columns } from './columns';
@@ -59,22 +58,6 @@ function Beside(): ComponentChildren {
   if (view.kind === 'outside' && d.outside.length > 0) return <button class="btn" onClick={d.markSeen}>{x.allSeen}</button>;
   const leftOver = view.kind === 'day' && view.day === today && !d.searching && d.lesson === undefined && d.left.length;
   return <span class="muted">{leftOver ? <><button class="link" onClick={() => d.setDialog({ kind: 'left' })}>{x.leftOverN(leftOver)}</button> · </> : ''}{words}</span>;
-}
-
-/** Folds a column at the side in or out. */
-function Fold({ side }: { side: 'left' | 'right' }) {
-  const d = useDesk();
-  const left = side === 'left';
-  const open = left ? d.settings.sideLeft : d.panel.open;
-  const key = d.settings.clean ? '' : d.key(left ? 'sideLeft' : 'sideRight');
-  // What the folded sidebar would warn about must not go unseen.
-  const alarm = left && !open && (d.offline || d.store.problems.length > 0);
-  const name = (open ? d.x.foldIn : d.x.foldOut)[side];
-  return (
-    <button class={`foldside at-${side}`} aria-expanded={open} aria-label={alarm ? `${name}, ${d.x.needsYou}` : name} title={key ? `${name} (${key})` : name} onClick={left ? d.toggleSidebar : d.panel.toggle}>
-      <Icon name={left ? 'sidebar' : 'details'} />{alarm && <i />}
-    </button>
-  );
 }
 
 /** Explains a view until the user has read it. */
@@ -146,10 +129,7 @@ export function Middle() {
   const calm = !searching && d.lesson === undefined;
   return (
     <main>
-      <header>
-        <div class="titled"><Fold side="left" /><h1 key={title}>{title}</h1></div>
-        <div class="beside"><Beside />{d.rows && <Fold side="right" />}</div>
-      </header>
+      <header><h1 key={title}>{title}</h1><Beside /></header>
       {!searching && !clean && <About />}
       <Ringing x={x} lang={lang} tasks={d.ringing} done={d.do.toggle} remind={d.do.remind} />
       {calm && (onToday || view.kind === 'waiting') && <Chasing x={x} tasks={d.chasing} today={today} limit={2} actions={d.do.chase} />}

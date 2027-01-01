@@ -4,6 +4,7 @@ import { commandList } from './command-list';
 import { DeskContext, type DeskProps, useDeskState } from './desk';
 import { SidePanel } from './details';
 import { Dialogs } from './dialogs';
+import { Rail } from './fold';
 import { useKeyboard } from './keyboard';
 import { Middle } from './middle';
 import { Sidebar } from './sidebar';
@@ -27,9 +28,9 @@ export function DeskWindow(props: DeskProps) {
   return (
     <DeskContext.Provider value={d}>
       <div class={d.settings.sideLeft ? 'app' : 'app wide'}>
-        {d.settings.sideLeft && <Sidebar />}
+        {d.settings.sideLeft ? <Sidebar /> : <Rail side="left" />}
         <Middle />
-        {d.panel.open && <SidePanel />}
+        {d.panel.open ? <SidePanel /> : d.rows && <Rail side="right" />}
         {d.toast && <Notice x={d.x} toast={d.toast} />}
         {d.lesson !== undefined && !d.dialog && <Coach x={d.x} own={d.settings.keys} step={d.lesson} stop={endLesson} />}
         <Dialogs commands={commands} />

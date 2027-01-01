@@ -4,6 +4,7 @@ import { shell } from '../native';
 import { Icon, type IconName } from '../icons';
 import { Dot, Key } from '../parts/basics';
 import { useDesk } from './desk';
+import { FoldIn } from './fold';
 import type { Held } from './use-drag';
 import type { View } from './views';
 
@@ -59,7 +60,10 @@ export function Sidebar() {
         {!has.waiting && d.waiting.length > 0 && <button onClick={() => go({ kind: 'waiting' })}>{x.hiddenIn(d.waiting.length, x.waiting)}</button>}
         <Item name={x.trash} icon="trash" to={{ kind: 'trash', done: false }} on={view.kind === 'trash'} />
         {!d.settings.clean && <button onClick={d.showCommands}><Icon name="commands" />{x.allCommands}{d.key('commands') && <Key>{d.key('commands')}</Key>}</button>}
-        <button onClick={() => d.setDialog({ kind: 'settings' })}><Icon name="settings" />{x.settings}</button>
+        <div class="lastrow">
+          <button onClick={() => d.setDialog({ kind: 'settings' })}><Icon name="settings" />{x.settings}</button>
+          <FoldIn side="left" />
+        </div>
       </div>
     </nav>
   );

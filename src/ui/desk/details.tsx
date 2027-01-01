@@ -9,6 +9,7 @@ import { openLink } from '../native';
 import { Choice, Field } from '../parts/basics';
 import { ReminderField } from '../parts/reminders';
 import { useDesk } from './desk';
+import { FoldIn } from './fold';
 
 const LINKS = 12;
 const DateField = ({ label, value, save }: { label: string; value?: Day; save: (d: Day | undefined) => void }) => (
@@ -110,6 +111,7 @@ export function SidePanel() {
     <aside class={lesson === undefined ? '' : 'room'} aria-label={x.details}
       onFocusIn={(e) => { d.editing.current = e.target instanceof HTMLElement && e.target.matches('.f'); }}
       onFocusOut={() => { d.editing.current = false; d.redraw(); }}>
+      <FoldIn side="right" />
       {offer && (
         <section class="tips" aria-label={x.offers[offer][0]}>
           <Tip title={x.offers[offer][0]!} text={x.offers[offer][1]!} yes={x.offerYes} no={x.offerNo} note={x.offerNote} onYes={() => void d.takeOffer(offer)} onNo={() => d.answerOffer(offer)} />
