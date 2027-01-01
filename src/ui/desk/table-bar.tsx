@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { COLUMNS, type Column, moveColumn, readColumns } from '../../core/table';
 import { Icon } from '../icons';
 import { useDesk } from './desk';
-import { TABLE_SHOWS } from './views';
 
 /** Chooses the columns and their order. */
 function ColumnPicker() {
@@ -57,13 +56,11 @@ function ColumnPicker() {
 
 /** What stands beside the title of the table. */
 export function TableBar() {
-  const { x, settings, change, list, panel } = useDesk();
+  const { x, list } = useDesk();
   return (
     <span class="weeknav">
       <span class="muted count">{x.recapCount(list.length)}</span>
-      <span class="seg">{TABLE_SHOWS.map((show) => <button key={show} aria-pressed={settings.tableShow === show} onClick={() => change({ tableShow: show })}>{x.tableShow[show]}</button>)}</span>
       <ColumnPicker />
-      <button class="btn details" aria-pressed={panel.open} onClick={panel.toggle}><Icon name="details" />{x.detailsButton}</button>
     </span>
   );
 }

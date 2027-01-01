@@ -1,4 +1,4 @@
-aside { flex: none; display: flex; flex-direction: column; gap: 14px; width: 328px; padding: 22px 20px; border-left: 1px solid var(--line); overflow-y: auto; }
+aside { flex: none; display: flex; flex-direction: column; gap: 14px; width: var(--right, 328px); max-width: 42vw; padding: 32px 20px 22px; border-left: 1px solid var(--line); overflow-y: auto; }
 /* leaves space for the practice card */
 aside.room { padding-bottom: 230px; }
 .addline { align-self: end; min-height: 40px; text-align: left; }

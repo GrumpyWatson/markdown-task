@@ -22,8 +22,8 @@ export function useKeyboard(d: Desk, commands: Command[], byKey: { current: bool
 
     if (isField(e.target)) {
       if (key === 'escape') (e.target as HTMLElement).blur();
-      // A combination works while writing, a plain key is text.
-      else if (command && /^(mod|ctrl)\+/.test(chord!)) run();
+      // A combination works while writing, a plain key is text. ⌘⌫ deletes text there, never a task.
+      else if (command && chord !== 'mod+backspace' && /^(mod|ctrl)\+/.test(chord!)) run();
       return;
     }
     if (chord === 'mod+z') { stop(); void d.undo(); return; }

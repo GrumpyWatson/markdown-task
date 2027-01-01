@@ -16,7 +16,12 @@ const ColorField = ({ name, value, set, children }: { name: string; value: strin
 );
 
 function LookPart() {
-  const { x, settings, change, dark, usedProjects, projects } = useDesk();
+  const d = useDesk();
+  const { x, settings, change, dark, usedProjects, projects, view } = d;
+  const remove = (label: string) => {
+    change((s) => ({ labels: s.labels.filter((l) => l !== label) }));
+    if (view.kind === 'project' && view.name === label) d.go({ kind: 'day', day: d.today });
+  };
   return (
     <>
       <Choice label={x.look} value={settings.look} set={(look) => change({ look })} options={LOOKS.map((l) => [l, x[l]] as const)} />
@@ -30,7 +35,9 @@ function LookPart() {
       </ColorField>
       {usedProjects.length > 0 && (
         <div><p class="small">{x.projectColors}</p>
-          {usedProjects.map((p) => <ColorField key={p} name={p} value={labelColor(p, settings.colors, projects)} set={(c) => change((s) => ({ colors: { ...s.colors, [p]: c } }))} />)}
+          {usedProjects.map((p) => <ColorField key={p} name={p} value={labelColor(p, settings.colors, projects)} set={(c) => change((s) => ({ colors: { ...s.colors, [p]: c } }))}>
+            {settings.labels.includes(p) && !d.inUse(p) && <button class="btn" aria-label={`${x.removeArea}: ${p}`} onClick={() => remove(p)}>{x.removeArea}</button>}
+          </ColorField>)}
         </div>
       )}
     </>

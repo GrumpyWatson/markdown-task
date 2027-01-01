@@ -164,7 +164,7 @@ export function Quick() {
   const openApp = () => void shell.showMain();
   if (!store || !folder) return card('slim', <div class="qempty"><p>{x.quickNoFolder}</p><button class="btn main" onClick={openApp}>{x.openApp}</button></div>);
 
-  const projects = unique([...folder.projects, ...store.tasks.flatMap((t) => t.project ?? [])]).sort((a, b) => a.localeCompare(b));
+  const projects = unique([...folder.projects, ...settings.labels, ...store.tasks.flatMap((t) => t.project ?? [])]).sort((a, b) => a.localeCompare(b));
   const people = unique(store.tasks.flatMap((t) => t.waitingFor ?? []));
   const areas = unique([...settings.own, ...store.tasks.flatMap((t) => t.areas)]);
   const color = (label?: string) => shownColor(label, settings.colors, projects, dark);

@@ -5,13 +5,15 @@ import type { Task } from '../../core/task';
 import { Modal } from '../parts/basics';
 import type { Command } from '../parts/commands';
 import { Commands } from '../parts/commands';
-import { AreaForm, FlowForm } from '../parts/forms';
+import { AreaForm, FlowForm, LabelForm, sameName } from '../parts/forms';
 import { LeftOvers, Recap } from '../parts/rounds';
+import { freshColor, labelColor } from '../theme';
 import { useDesk } from './desk';
 import { type Group, SettingsDialog } from './settings-dialog';
 
 export type Dialog =
   | { kind: 'commands' | 'left' | 'recap' | 'area' | 'problems' }
+  | { kind: 'label'; /** the one that gets it */ task?: Task }
   | { kind: 'settings'; open?: Group }
   | { kind: 'flow'; start: NewFlow; /** the one that is changed */ flow?: Flow }
   | { kind: 'purge'; files: string[]; /** also from now on, after this many days */ days?: number }
@@ -37,6 +39,20 @@ export function Dialogs({ commands }: { commands: Command[] }) {
         <AreaForm x={x} taken={[...settings.own, ...d.projects]} close={close} save={(name) => { close(); d.change((s) => ({ own: [...s.own, name] })); d.go({ kind: 'area', name }); }} />
       </Modal>
     );
+    case 'label': {
+      const { task } = dialog;
+      // A label that is only out of sight comes back instead of a second one like it.
+      const known = (name: string) => d.projects.find((p) => sameName(p, name));
+      const color = (name: string) => { const old = known(name); return old ? labelColor(old, settings.colors, d.projects) : freshColor(settings.colors, d.projects); };
+      const save = (typed: string, chosen: string) => {
+        const name = known(typed) ?? typed;
+        close();
+        d.addLabel(name, chosen);
+        if (task) void d.act((f) => d.store.setProject(task, name, f), x.project);
+        else d.go({ kind: 'project', name });
+      };
+      return <Modal label={x.newLabel} close={close}><LabelForm x={x} taken={task ? settings.own : [...settings.own, ...d.usedProjects]} color={color} save={save} close={close} /></Modal>;
+    }
     case 'flow': {
       const { flow, start } = dialog;
       return (

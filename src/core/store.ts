@@ -309,6 +309,8 @@ export class TaskStore {
   toggleDone = (t: Task, force = false) => (t.status === 'done' || t.status === 'cancelled'
     ? this.one('reopened', t, reopen, ['status'], force)
     : this.one('done', t, (x) => finish(x, t.file, this.today), ['status', 'scheduled'], force));
+  /** Takes a step out for good, but undo brings it back. */
+  dropStep = (t: Task, index: number) => this.run(() => this.apply('step', [{ file: t.file, edit: (x) => removeStep(x, index, t.steps[index]!.text).text }]));
   discard = (t: Task, force = false) => this.one('discarded', t, (x) => cancel(x, this.today), ['status'], force);
   setStatus = (t: Task, status: 'open' | 'in-progress', force = false) => this.one('changed', t, (x) => makeMine(x, status), ['status'], force);
   wait = (t: Task, who?: string, force = false) => this.one('waiting', t, (x) => waitFor(x, this.today, who), ['status', 'waitingFor'], force);

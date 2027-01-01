@@ -7,8 +7,7 @@ import { withoutSlash } from '../parts/entry';
 /** What the middle of the window shows. This file knows which tasks belong there, and nothing about drawing. */
 export type View =
   | { kind: 'day'; day: Bucket }
-  | { kind: 'waiting' | 'review' | 'week' | 'month' | 'board' | 'table' | 'flows' | 'outside' }
-  | { kind: 'trash'; done: boolean }
+  | { kind: 'waiting' | 'review' | 'week' | 'month' | 'board' | 'table' | 'flows' | 'outside' | 'done' | 'trash' }
   | { kind: 'area'; name: string }
   | { kind: 'project'; name: string | undefined };
 
@@ -18,8 +17,8 @@ export interface Column { items: Task[]; day?: Day; status?: BoardStatus }
 /** A day of the month. It shows all of its tasks, or the first ones and how many `more` there are. */
 export interface Cell { day: Day; items: Task[]; more: number; /** it was unfolded and can be folded again */ unfolded: boolean }
 
-export const TABLE_SHOWS = ['open', 'done', 'all'] as const;
-export type TableShow = (typeof TABLE_SHOWS)[number];
+/** These views look back. Nothing has an order of its own there, and everything can be brought back. */
+export const looksBack = (view: View): boolean => view.kind === 'done' || view.kind === 'trash';
 
 /** Something the user can do now, neither waiting nor finished. */
 export const isActive = (t: Task): boolean => t.status === 'open' || t.status === 'in-progress';
@@ -35,10 +34,10 @@ export interface Scene {
   month: Day;
   /** the day of the month that shows all of its tasks */
   unfolded?: Day;
-  table: { show: TableShow; sort: string; lang: string };
+  table: { sort: string; lang: string };
 }
 const decided = (s: Scene) => (t: Task) => !(s.inbox && t.needsReview);
-const TRASH_LIMIT = 300;
+const BACK_LIMIT = 300;
 const WORKDAYS = 5;
 const DONE_DAYS = 7;
 /** Lines that fit into a day of the month. */
@@ -57,18 +56,13 @@ function listOf(view: View, s: Scene): Task[] {
     case 'outside': return tasks.filter((t) => s.outside.includes(t));
     case 'area': return tasks.filter((t) => t.areas.includes(view.name) && current(t));
     case 'project': return tasks.filter((t) => hasLabel(t, view.name) && current(t));
-    case 'trash': return tasks
-      .filter((t) => t.status === (view.done ? 'done' : 'cancelled'))
+    case 'done': case 'trash': return tasks
+      .filter((t) => t.status === (view.kind === 'done' ? 'done' : 'cancelled'))
       .sort((a, b) => (b.completedDate ?? '').localeCompare(a.completedDate ?? '') || b.file.localeCompare(a.file))
-      .slice(0, TRASH_LIMIT);
-    case 'table': return sortTasks(tasks.filter((t) => inTable(t, s.table.show, finishedToday(t))), readSort(s.table.sort), s.table.lang);
+      .slice(0, BACK_LIMIT);
+    case 'table': return sortTasks(tasks.filter(isOpen), readSort(s.table.sort), s.table.lang);
     default: return [];
   }
-}
-/** Deleted tasks are only in the trash. What was finished today stays among the open ones, like in the lists. */
-function inTable(t: Task, show: TableShow, finishedToday: boolean): boolean {
-  if (show === 'done') return t.status === 'done';
-  return t.status !== 'cancelled' && (show === 'all' || isOpen(t) || finishedToday);
 }
 
 /** The day a task stands on in a calendar: what is late stands on today. */
@@ -140,6 +134,6 @@ export function searchText(view: View, typed: string, known: { projects: string[
 
 /** The list in which a task can be found. */
 export function homeOf(t: Task, today: Day): View {
-  if (t.status === 'done' && t.completedDate !== today) return { kind: 'trash', done: true };
+  if (t.status === 'done' && t.completedDate !== today) return { kind: 'done' };
   return t.status === 'waiting' ? { kind: 'waiting' } : { kind: 'day', day: bucketOf(t, today) };
 }

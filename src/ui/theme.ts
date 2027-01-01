@@ -44,7 +44,12 @@ type Colors = Record<string, string>;
 /** The colour of a label as chosen, or by its place among all labels. */
 export const labelColor = (name: string, chosen: Colors, all: string[]): string =>
   chosen[name] ?? PALETTE[Math.max(0, all.indexOf(name)) % PALETTE.length]!;
-/** The same, but readable on the background of the app. */
+/** A colour for one more label, if possible one that no other label has. */
+export const freshColor = (chosen: Colors, all: string[]): string => {
+  const used = all.map((name) => labelColor(name, chosen, all));
+  return PALETTE.find((c) => !used.includes(c)) ?? PALETTE[all.length % PALETTE.length]!;
+};
+/** The colour of a label, but readable on the background of the app. */
 export const shownColor = (name: string | undefined, chosen: Colors, all: string[], dark: boolean): string =>
   (name ? readable(labelColor(name, chosen, all), card(dark), 3) : dark ? '#71717a' : '#a1a1aa');
 

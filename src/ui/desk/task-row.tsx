@@ -1,10 +1,11 @@
 import { daysBetween, moment } from '../../core/dates';
 import { type Task, isLate, isOpen, isRinging, linkName } from '../../core/task';
 import { single } from '../dom';
-import { Right } from '../icons';
+import { Icon, Right } from '../icons';
 import { CheckMark, Dot } from '../parts/basics';
 import { BellAt } from '../parts/reminders';
 import { type Desk, useDesk } from './desk';
+import { looksBack } from './views';
 import { Steps } from './steps';
 import { lowerHalf } from './use-drag';
 
@@ -15,7 +16,7 @@ export const Title = ({ t, important }: { t: Task; important: string }) => <>{t.
 function when(t: Task, d: Desk): string {
   const { x, today, fmt, view } = d;
   const since = (from: string) => { const n = daysBetween(from, today); return x.since + n + (n === 1 ? x.oneDay : x.days); };
-  if (!isOpen(t)) return view.kind === 'trash' && t.completedDate ? fmt(t.completedDate) : '';
+  if (!isOpen(t)) return looksBack(view) && t.completedDate ? fmt(t.completedDate) : '';
   if (t.status === 'waiting') return t.waitingSince && t.waitingSince < today ? since(t.waitingSince) : x.sinceToday;
   if (t.due && t.due < today) return x.overdue + fmt(t.due, { day: 'numeric', month: 'short' });
   if (t.scheduled && t.scheduled < today) return since(t.scheduled);
@@ -42,6 +43,18 @@ function Meta({ t }: { t: Task }) {
       {t.needsReview && inbox && t.source && <span>· {sourceName(t.source)}</span>}
     </span>
   );
+}
+
+/** Deletes the task, or its file once it is in the trash. The inbox asks about that anyway. */
+function Bin({ t }: { t: Task }) {
+  const d = useDesk();
+  const { x } = d;
+  const gone = t.status === 'cancelled';
+  if (d.view.kind === 'review' || (gone && !d.purge.able)) return null;
+  const name = gone ? x.purge : x.discard;
+  const key = !gone && !d.settings.clean && d.key('discard');
+  const run = () => { if (gone) d.setDialog({ kind: 'purge', files: [t.file] }); else void d.do.discard(t); };
+  return <button class="bin" aria-label={`${name}: ${t.title}`} title={key ? `${name} (${key})` : name} onClick={single(run)}><Icon name="trash" /></button>;
 }
 
 /** The questions of the inbox. */
@@ -88,8 +101,9 @@ export function TaskRow({ t, index }: { t: Task; index: number }) {
           <span class="name"><Title t={t} important={x.high} /></span>
           <Meta t={t} />
         </button>
-        {d.view.kind === 'trash' && <button class="btn restore" onClick={single(() => d.do.toggle(t))}>{x.restore}</button>}
+        {looksBack(d.view) && <button class="btn restore" onClick={single(() => d.do.toggle(t))}>{x.restore}</button>}
         <span class={`when${isPressing(t, d.today) ? ' late' : ''}`}>{when(t, d)}</span>
+        <Bin t={t} />
         <button class="tog" aria-expanded={isOpened} aria-label={x.stepsOf + t.title} onClick={toggleSteps}>
           <span>{t.steps.length ? `${t.steps.filter((s) => s.done).length}/${t.steps.length}` : ''}</span><Right />
         </button>

@@ -22,7 +22,7 @@ export function Ringing({ x, lang, tasks, done, remind }: { x: Texts; lang: Lang
         <div key={t.file} class="ringone">
           <p><Bell /><b>{t.title}</b><span>{formatMoment(t.remindAt!, lang)}</span></p>
           <div>
-            <button class="main" onClick={() => done(t)}>{x.finished}</button>
+            <button class="main" onClick={() => done(t)}>{x.done}</button>
             <button onClick={() => remind(t, inMinutes(10))}>{x.in10}</button>
             <button onClick={() => remind(t, inMinutes(60))}>{x.inHour}</button>
             <button onClick={() => remind(t, sameTimeTomorrow(t))}>{x.sameTomorrow}</button>

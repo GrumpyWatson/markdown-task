@@ -43,7 +43,7 @@ const emptyText = ({ x, view, settings }: Desk) => (settings.clean ? x.emptyTras
 export function TaskList({ glide }: { glide: { current: HTMLDivElement | null } }) {
   const d = useDesk();
   const { x, view, list, store, today } = d;
-  const inTrash = view.kind === 'trash' && !view.done && !d.searching;
+  const inTrash = view.kind === 'trash' && !d.searching;
   const allDone = view.kind === 'day' && view.day === today && list.length > 0 && list.every((t) => t.status === 'done');
   const nothing = !list.length && !(inTrash && store.goneFlows.length > 0);
   const fill = async () => {

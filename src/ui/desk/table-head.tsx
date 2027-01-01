@@ -5,7 +5,7 @@ import { useDesk } from './desk';
 
 const WIDTH: Record<Column, number> = {
   title: 200, status: 112, labels: 152, areas: 130, priority: 96, scheduled: 108, due: 108, waitingFor: 130,
-  remindAt: 150, recurrence: 150, steps: 90, notes: 220, created: 110, completed: 110, source: 160, file: 240,
+  remindAt: 150, recurrence: 150, steps: 90, notes: 220, created: 110, source: 160, file: 240,
 };
 const NARROW = 64;
 const WIDE = 900;

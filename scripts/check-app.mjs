@@ -154,14 +154,21 @@ await p.mouse.down();
 await p.mouse.move(grip.x + 45, grip.y + 10, { steps: 4 });
 await p.mouse.up();
 assert.ok(Math.abs(await width() - narrow - 40) < 3);
-await p.locator('.btn.details').click();
+await p.keyboard.press(`${MOD}+Shift+b`);
 assert.equal(await p.locator('aside').count(), 0);
 await p.locator('tbody tr').nth(2).click();
 await p.keyboard.press('Enter');
 assert.equal(await p.locator('aside .f').first().inputValue(), unsorted[2]);
 await p.locator('tbody tr').nth(2).locator('.check').click();
 await settle(p);
-await p.locator('.seg button', { hasText: 'Done' }).click();
+assert.ok(!(await titles()).includes(unsorted[2]), 'only open tasks are in the table');
+await nav('Done');
+assert.equal(await heading(), 'Done');
+assert.ok((await names()).includes(unsorted[2]));
+await row(unsorted[2]).locator('.restore').click();
+await settle(p);
+assert.ok(!(await names()).includes(unsorted[2]));
+await nav('Table');
 assert.ok((await titles()).includes(unsorted[2]));
 ok('the table: sort, choose, move and widen columns');
 
@@ -170,7 +177,7 @@ await p.locator('.cmds').waitFor();
 await p.keyboard.type('explanations');
 await p.keyboard.press('Enter');
 await settle(p);
-for (const name of ['Today', 'Inbox', 'Waiting', 'Week', 'Month', 'Table', 'Flows', 'Trash']) {
+for (const name of ['Today', 'Inbox', 'Waiting', 'Week', 'Month', 'Table', 'Flows', 'Done', 'Trash']) {
   await nav(name);
   for (const gone of ['.about', '.what', '.hints', '.two-line small']) assert.equal(await p.locator(gone).count(), 0, `${name} ${gone}`);
 }
@@ -188,14 +195,117 @@ await p.locator('.entry input').fill('');
 await p.locator('h1').click();
 ok('clean mode: no explanations, labels still open');
 
+// ---------- own labels ----------
+const labels = () => p.locator('nav h2 ~ button:not(.addarea)').evaluateAll((all) => all.map((b) => [b.textContent, b.querySelector('.dot').style.background]));
+const usual = await labels();
+await p.locator('nav').getByRole('button', { name: 'New label' }).click();
+const keep = p.locator('dialog .btn.main');
+await p.locator('dialog .f:focus').waitFor();
+await p.keyboard.type(usual[0][0]);
+await p.locator('dialog .late').waitFor();
+assert.ok(await keep.isDisabled());
+await p.locator('dialog .f').fill('Ac/me [Inc]');
+await keep.click();
+assert.equal(await p.locator('h1').innerText(), 'Acme Inc');
+const more = await labels();
+assert.equal(more.length, usual.length + 1);
+assert.deepEqual(more.filter(([name]) => name !== 'Acme Inc'), usual, 'the others keep their colours');
+await p.locator('nav').getByRole('button', { name: 'Settings' }).click();
+await p.getByRole('button', { name: 'Remove: Acme Inc' }).click();
+await p.keyboard.press('Escape');
+assert.deepEqual(await labels(), usual);
+// From the details the task gets it, and a cancelled one changes nothing.
+await nav('Today');
+await p.locator('.row:not(.is-done) .pick').first().click();
+const select = p.locator('aside label', { hasText: 'Label' }).locator('select');
+const was = await select.inputValue();
+await select.selectOption({ label: '+ New label' });
+await p.keyboard.press('Escape');
+await settle(p);
+assert.equal(await select.inputValue(), was);
+await select.selectOption({ label: '+ New label' });
+await p.locator('dialog .f').fill('From here');
+await p.keyboard.press('Enter');
+await settle(p);
+assert.equal(await select.inputValue(), 'From here');
+assert.ok((await labels()).some(([name]) => name === 'From here'));
+await p.locator('h1').click();
+await p.keyboard.press(`${MOD}+z`);
+await settle(p);
+assert.equal(await select.inputValue(), was);
+ok('own labels');
+
+// ---------- deleting ----------
+{
+await nav('Today');
+const files = () => p.locator('.list .row').evaluateAll((all) => all.map((r) => r.dataset.file));
+const all = await files();
+const first = p.locator('.row:not(.is-done)').first();
+const victim = await first.getAttribute('data-file');
+const back = async (how) => {
+  await settle(p);
+  assert.ok(!(await files()).includes(victim), how);
+  await p.keyboard.press(`${MOD}+z`);
+  await settle(p);
+  assert.deepEqual(await files(), all, how);
+};
+await first.hover();
+await first.locator('.bin').click();
+await back('by its bin');
+await first.locator('.pick').dragTo(p.locator('nav button', { hasText: 'Trash' }));
+await back('onto the trash');
+await first.locator('.pick').click();
+await p.keyboard.press(`${MOD}+Backspace`);
+await back('by key');
+// The same key deletes text in a field, not the task.
+await p.locator('.entry input').fill('some words');
+await p.keyboard.press(`${MOD}+Backspace`);
+await settle(p);
+await p.locator('.entry input').fill('');
+await p.locator('h1').click();
+assert.deepEqual(await files(), all, 'not while writing');
+await nav('Done');
+const finishedOnes = await files();
+await p.locator('.row').first().hover();
+await p.locator('.row .bin').first().click();
+await settle(p);
+assert.equal((await files()).length, finishedOnes.length - 1);
+await p.keyboard.press(`${MOD}+z`);
+await settle(p);
+assert.deepEqual(await files(), finishedOnes);
+ok('tasks can be deleted, also finished ones');
+}
+
+// ---------- the order of the sidebar ----------
+{
+const names = () => p.locator('nav button[draggable=true] .name').allInnerTexts();
+const entry = (name) => p.locator('nav button[draggable=true]', { hasText: name });
+const upper = { targetPosition: { x: 20, y: 4 } };
+const lower = { targetPosition: { x: 20, y: 30 } };
+const first5 = await names();
+await entry('Table').dragTo(entry('Today'), upper);
+assert.deepEqual(await names(), ['Table', ...first5.filter((n) => n !== 'Table')]);
+await entry('Table').dragTo(entry('Month'), lower);
+assert.deepEqual(await names(), first5);
+const [one, two] = first5.slice(first5.indexOf('Done') + 1);
+await entry(one).dragTo(entry(two), lower);
+assert.equal((await names())[first5.indexOf(two)], one);
+// Neither group takes an entry of the other one.
+const mixed = await names();
+await entry('Week').dragTo(entry(one), lower);
+assert.deepEqual(await names(), mixed);
+assert.ok(await p.evaluate(() => JSON.parse(localStorage.getItem('markdown-task')).order.length > 0), 'the order is kept');
+ok('the sidebar can be put in order');
+}
+
 // ---------- folding the sides ----------
-const seen = async () => [await p.locator('nav').count(), await p.locator('aside').count()];
+const seen = async () => [await p.locator('nav:not(.folded)').count(), await p.locator('aside').count()];
 await nav('Today');
 assert.deepEqual(await seen(), [1, 1]);
 await p.getByRole('button', { name: 'Fold in the sidebar' }).click();
 await p.getByRole('button', { name: 'Fold in the details' }).click();
 assert.deepEqual(await seen(), [0, 0]);
-await p.getByRole('button', { name: 'Fold out the sidebar' }).click({ position: { x: 12, y: 400 } });
+await p.getByRole('button', { name: 'Fold out the sidebar' }).click();
 await p.getByRole('button', { name: 'Fold out the details' }).click();
 assert.deepEqual(await seen(), [1, 1]);
 await p.keyboard.press(`${MOD}+b`);
@@ -219,12 +329,61 @@ assert.equal(await p.locator('aside .f').first().inputValue(), noted);
 assert.equal(await p.locator('aside textarea').inputValue(), 'typed and folded');
 await p.locator('h1').click();
 await nav('Table');
-await p.locator('.btn.details[aria-pressed=true]').waitFor();
-assert.equal(await p.locator('.rail').count(), 0);
+assert.deepEqual(await seen(), [1, 1]);
 await p.keyboard.press(`${MOD}+Shift+b`);
 assert.deepEqual(await seen(), [1, 0]);
+assert.equal(await p.locator('.rail').count(), 1);
 await p.keyboard.press(`${MOD}+Shift+b`);
 ok('both sides fold in and out');
+
+// The folded sidebar keeps the signs, in their places and with their names.
+await nav('Today');
+const places = () => p.locator('nav > button').evaluateAll((all) => all.slice(0, 6).map((b) => Math.round(b.getBoundingClientRect().top - all[0].getBoundingClientRect().top)));
+const unfolded = await places();
+await p.keyboard.press(`${MOD}+b`);
+assert.deepEqual(await places(), unfolded);
+assert.equal((await p.locator('nav').boundingBox()).width, 44);
+for (const b of await p.locator('nav button:visible').all()) {
+  assert.ok(await b.getAttribute('title'));
+  assert.equal(await b.locator('.icon, .dot').count(), 1);
+}
+await p.locator('nav').getByRole('button', { name: 'Week' }).click();
+assert.equal(await p.locator('nav [aria-pressed=true]').getAttribute('title'), 'Week');
+await nav('Today');
+await p.locator('.row:not(.is-done) .pick').first().dragTo(p.locator('nav button[title=Done]'));
+await settle(p);
+await p.keyboard.press(`${MOD}+z`);
+await settle(p);
+await p.keyboard.press(`${MOD}+b`);
+ok('the folded sidebar shows signs');
+
+const wide = async (what) => (await p.locator(what).boundingBox()).width;
+const pull = async (side, by) => {
+  const edge = await p.locator(`.edge.at-${side} > i`).boundingBox();
+  await p.mouse.move(edge.x + 4, 300);
+  await p.mouse.down();
+  await p.mouse.move(edge.x + 4 + by, 300, { steps: 5 });
+  await p.mouse.up();
+};
+await nav('Today');
+const [l, r] = [await wide('nav'), await wide('aside')];
+await pull('left', 60);
+await pull('right', -50);
+assert.deepEqual([await wide('nav') - l, await wide('aside') - r], [60, 50]);
+await p.keyboard.press(`${MOD}+b`);
+await p.keyboard.press(`${MOD}+b`);
+assert.equal(await wide('nav') - l, 60, 'the width is remembered');
+await pull('left', -900);
+assert.equal(await wide('nav'), 150);
+await pull('right', -900);
+assert.ok(await wide('main') > 300);
+for (const side of ['left', 'right']) await p.locator(`.edge.at-${side} > i`).dblclick({ position: { x: 4, y: 300 } });
+assert.deepEqual([await wide('nav'), await wide('aside')], [l, r]);
+await p.locator('.row:not(.is-done) .pick').first().dragTo(p.locator('nav button', { hasText: 'Done' }));
+await settle(p);
+await p.keyboard.press(`${MOD}+z`);
+await settle(p);
+ok('both sides can be dragged');
 
 for (const size of [1240, 900, 720]) {
   await p.setViewportSize({ width: size, height: 700 });

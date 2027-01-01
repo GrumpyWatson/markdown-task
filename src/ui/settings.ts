@@ -1,4 +1,3 @@
-import type { TableShow } from './desk/views';
 import type { Lang } from './i18n';
 import { type Skill, refuse } from './keys';
 import { native, shell } from './native';
@@ -25,6 +24,9 @@ export interface Settings {
   /** the sidebar and the details of a list are folded out */
   sideLeft: boolean;
   sideRight: boolean;
+  /** their widths in pixels, if they were dragged */
+  widthLeft?: number;
+  widthRight?: number;
   /** how much the sidebar shows; `areas` has what was switched by hand */
   scope: Scope;
   areas: Partial<Record<Area, boolean>>;
@@ -32,6 +34,10 @@ export interface Settings {
   names: Partial<Record<Area, string>>;
   /** areas the user made up */
   own: string[];
+  /** labels the user made, which stay in the sidebar without a task */
+  labels: string[];
+  /** entries of the sidebar in the order the user gave them, empty for the usual one */
+  order: string[];
   /** own keys by command, only what differs from the default */
   keys: Record<string, string>;
   keyTips: boolean;
@@ -66,7 +72,6 @@ export interface Settings {
   tableWidths: Record<string, number>;
   /** what the table is sorted by, `due` or `due:down` */
   tableSort: string;
-  tableShow: TableShow;
   /** the details stand beside the table */
   tableDetails: boolean;
   /** flows from elsewhere in the folder that the user took out of the list */
@@ -79,9 +84,9 @@ export interface Settings {
 
 const defaults = (): Settings => ({
   look: 'system', lang: navigator.language.startsWith('de') ? 'de' : 'en', colors: {}, animations: true, clean: false, sideLeft: true, sideRight: true,
-  scope: 'all', areas: {}, names: {}, own: [], keys: {}, keyTips: true, tips: true, declined: [], known: {}, practised: false, read: [], offered: [],
+  scope: 'all', areas: {}, names: {}, own: [], labels: [], order: [], keys: {}, keyTips: true, tips: true, declined: [], known: {}, practised: false, read: [], offered: [],
   remindAt: '', morning: true, followUp: 3, calendar: false, calendarsOff: [], purgeDays: 0, purgeFor: '',
-  table: [], tableWidths: {}, tableSort: '', tableShow: 'open', tableDetails: true,
+  table: [], tableWidths: {}, tableSort: '', tableDetails: true,
   quick: 'day', hiddenFlows: [], setup: false, autoUpdate: true,
 });
 
@@ -103,13 +108,13 @@ const listOf = (check: Check): Check => (v) => Array.isArray(v) && v.every(check
 const mapOf = (check: Check): Check => (v) => typeof v === 'object' && v !== null && !Array.isArray(v) && Object.values(v).every(check);
 
 const CHECKS: Record<keyof Settings, Check> = {
-  look: oneOf(LOOKS), lang: oneOf(['de', 'en']), accent: isColor, colors: mapOf(isColor), animations: isFlag, clean: isFlag, sideLeft: isFlag, sideRight: isFlag,
-  scope: oneOf(SCOPES), areas: mapOf(isFlag), names: mapOf(isText), own: listOf(isText), keys: mapOf(isText), keyTips: isFlag, tips: isFlag,
+  look: oneOf(LOOKS), lang: oneOf(['de', 'en']), accent: isColor, colors: mapOf(isColor), animations: isFlag, clean: isFlag, sideLeft: isFlag, sideRight: isFlag, widthLeft: Number.isFinite, widthRight: Number.isFinite,
+  scope: oneOf(SCOPES), areas: mapOf(isFlag), names: mapOf(isText), own: listOf(isText), labels: listOf(isText), order: listOf(isText), keys: mapOf(isText), keyTips: isFlag, tips: isFlag,
   declined: listOf(isText), known: mapOf((v) => typeof v === 'number'), practised: isFlag, read: listOf(isText), offered: listOf(isText),
   remindAt: (v) => v === '' || (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)),
   morning: isFlag, followUp: (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 60,
   calendar: isFlag, calendarsOff: listOf(isText), purgeDays: oneOf(PURGE), purgeFor: isText,
-  table: listOf(isText), tableWidths: mapOf(Number.isFinite), tableSort: isText, tableShow: oneOf(['open', 'done', 'all']), tableDetails: isFlag,
+  table: listOf(isText), tableWidths: mapOf(Number.isFinite), tableSort: isText, tableDetails: isFlag,
   quick: oneOf(QUICK_LOOKS), hiddenFlows: listOf(isText), setup: isFlag, autoUpdate: isFlag,
 };
 

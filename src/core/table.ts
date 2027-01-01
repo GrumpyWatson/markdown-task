@@ -1,9 +1,9 @@
 import { STATUSES, type Task, linkName } from './task';
 
-/** Everything the table can show, in the order it is offered. */
+/** Everything the table can show, in the order it is offered. It only has open tasks. */
 export const COLUMNS = [
   'title', 'status', 'labels', 'areas', 'priority', 'scheduled', 'due', 'waitingFor',
-  'remindAt', 'recurrence', 'steps', 'notes', 'created', 'completed', 'source', 'file',
+  'remindAt', 'recurrence', 'steps', 'notes', 'created', 'source', 'file',
 ] as const;
 export type Column = (typeof COLUMNS)[number];
 export const DEFAULT_COLUMNS: readonly Column[] = ['title', 'status', 'labels', 'priority', 'scheduled', 'due'];
@@ -54,7 +54,6 @@ const KEYS: Record<Column, (t: Task) => string | number | undefined> = {
   steps: (t) => (t.steps.length ? t.steps.filter((s) => s.done).length / t.steps.length : undefined),
   notes: (t) => t.notes.trim(),
   created: (t) => t.dateCreated,
-  completed: (t) => t.completedDate,
   source: (t) => t.source,
   file: (t) => t.file,
 };

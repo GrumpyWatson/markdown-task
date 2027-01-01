@@ -6,7 +6,7 @@ export const mac = /Mac/.test(navigator.platform);
 
 export type KeyMap = Record<string, string>;
 /** What has a key from the start. Every other command can be given one. */
-export const DEFAULT_KEYS: KeyMap = { new: 'n', done: 'e', wait: 'w', nest: 'u', prio: 'p', remind: 'r', progress: 'a', 'go:day': 'h', commands: '?', sideLeft: 'mod+b', sideRight: 'mod+shift+b' };
+export const DEFAULT_KEYS: KeyMap = { new: 'n', done: 'e', wait: 'w', nest: 'u', prio: 'p', remind: 'r', progress: 'a', 'go:day': 'h', commands: '?', discard: 'mod+backspace', sideLeft: 'mod+b', sideRight: 'mod+shift+b' };
 
 export const keyFor = (own: KeyMap, id: string): string => own[id] ?? DEFAULT_KEYS[id] ?? '';
 
@@ -49,7 +49,7 @@ export function keyText(key: string): string {
   const names: KeyMap = mac ? { mod: '⌘', ctrl: '⌃', shift: '⇧', alt: '⌥' } : { mod: ctrl(), ctrl: ctrl(), shift: '⇧ ', alt: 'Alt ' };
   // The last sign may itself be a plus.
   const [, held = '', last = ''] = /^((?:(?:mod|ctrl|shift|alt)\+)*)(.*)$/s.exec(key) ?? [];
-  return held.split('+').map((h) => names[h] ?? '').join('') + last.toUpperCase();
+  return held.split('+').map((h) => names[h] ?? '').join('') + (last === 'backspace' ? (mac ? '⌫' : '←') : last.toUpperCase());
 }
 
 /** Gives a key to a command and takes it from the one that had it. An empty key means none. */

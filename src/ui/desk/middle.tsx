@@ -37,7 +37,7 @@ function subtitleOf({ x, view, searching, list, fmt, settings }: Desk): string {
     case 'flows': return x.flowsSub;
     case 'outside': return x.outsideSub;
     case 'board': return x.boardSub;
-    case 'trash': case 'week': return '';
+    case 'done': case 'trash': case 'week': return '';
     default: return x.allOpen;
   }
 }
@@ -53,7 +53,6 @@ function Beside(): ComponentChildren {
   }
   if (d.layout === 'month') return <Pager back={x.prevMonth} now={x.thisMonth} next={x.nextMonth} step={(n) => d.setMonth(n ? firstOfMonth(d.month, n) : firstOfMonth(today))} />;
   if (d.layout === 'table') return <TableBar />;
-  if (view.kind === 'trash') return <span class="seg">{[false, true].map((done) => <button key={String(done)} aria-pressed={view.done === done} onClick={() => d.setView({ kind: 'trash', done })}>{done ? x.finished : x.deleted}</button>)}</span>;
   if (view.kind === 'flows') return <button class="btn main" onClick={() => d.do.editFlow()}>{x.newFlow}</button>;
   if (view.kind === 'outside' && d.outside.length > 0) return <button class="btn" onClick={d.markSeen}>{x.allSeen}</button>;
   const leftOver = view.kind === 'day' && view.day === today && !d.searching && d.lesson === undefined && d.left.length;
@@ -101,6 +100,7 @@ function Hints() {
   const fresh = [key('new'), h.new];
   const today = [key('go:day'), x.today];
   const byView: Partial<Record<typeof view.kind, string[][]>> = {
+    done: [choose, today],
     trash: [choose, today],
     flows: [today],
     review: [choose, ['1–4', x.decide.join(', ')]],

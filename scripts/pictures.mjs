@@ -1,5 +1,5 @@
 // The pictures of the README, from the samples.
-import { TODAY, at, browser, open, page, settle, shell, taskFile } from './browser.mjs';
+import { MOD, TODAY, at, browser, open, page, settle, shell, taskFile } from './browser.mjs';
 
 async function samples(colorScheme) {
   const p = await open({ locale: 'en-GB', colorScheme, deviceScaleFactor: 2 });
@@ -23,7 +23,7 @@ for (const look of ['light', 'dark']) {
   for (const name of ['Week', 'Month', 'Table']) {
     await p.locator('nav button', { hasText: name }).click();
     if (name === 'Table') {
-      await p.locator('.btn.details').click();
+      await p.keyboard.press(`${MOD}+Shift+b`);
       await p.locator('.popbox .btn').click();
       await p.locator('.pop label', { hasText: 'Steps' }).click();
     }

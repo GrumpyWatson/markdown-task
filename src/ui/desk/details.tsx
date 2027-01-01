@@ -9,9 +9,11 @@ import { openLink } from '../native';
 import { Choice, Field } from '../parts/basics';
 import { ReminderField } from '../parts/reminders';
 import { useDesk } from './desk';
-import { FoldIn } from './fold';
+import { looksBack } from './views';
 
 const LINKS = 12;
+/** Chosen in place of a label, to make one. No label can have this name. */
+const NEW = '#';
 const DateField = ({ label, value, save }: { label: string; value?: Day; save: (d: Day | undefined) => void }) => (
   <label>{label}<Field type="date" value={value ?? ''} save={(v) => save(v || undefined)} /></label>
 );
@@ -52,7 +54,8 @@ function Details({ t }: { t: Task }) {
         <Choice label={x.repeat} value={rule ?? ''} options={[['', x.never], ...rules]} set={(r) => void act((f) => store.setRecurrence(t, r || undefined, f), x.changed)} />
       </>}
       <div class="two">
-        <Choice label={x.oneProject} value={t.project ?? ''} options={[['', x.noProject], ...d.projects.map((p) => [p, p] as const)]} set={(p) => void act((f) => store.setProject(t, p || undefined, f), x.project)} />
+        <Choice label={x.oneProject} value={t.project ?? ''} options={[['', x.noProject], ...d.projects.map((p) => [p, p] as const), [NEW, `+ ${x.newLabel}`]]}
+          set={(p) => (p === NEW ? d.setDialog({ kind: 'label', task: t }) : void act((f) => store.setProject(t, p || undefined, f), x.project))} />
         <Choice label={x.prio} value={t.priority} options={(['low', 'normal', 'high'] as const).map((p) => [p, x[p]] as const)} set={(p) => void act((f) => store.setPriority(t, p, f), x.changed, 'prio')} />
       </div>
       {d.settings.own.length > 0 && <div class="small">{x.inAreas}<div class="areapick">{d.settings.own.map(area)}</div></div>}
@@ -68,6 +71,7 @@ function Details({ t }: { t: Task }) {
           <button class="btn danger" onClick={() => void d.do.discard(t)}>{x.discard}</button>
         </div>
       )}
+      {t.status === 'done' && <div class="detailacts"><button class="btn danger" onClick={() => void d.do.discard(t)}>{x.discard}</button></div>}
     </>
   );
 }
@@ -106,12 +110,11 @@ function Suggestions(): ComponentChildren {
 export function SidePanel() {
   const d = useDesk();
   const { x, offer, lesson } = d;
-  const suggesting = d.tips.length > 0 && d.view.kind !== 'review' && d.view.kind !== 'trash' && lesson === undefined;
+  const suggesting = d.tips.length > 0 && d.view.kind !== 'review' && !looksBack(d.view) && lesson === undefined;
   return (
     <aside class={lesson === undefined ? '' : 'room'} aria-label={x.details}
       onFocusIn={(e) => { d.editing.current = e.target instanceof HTMLElement && e.target.matches('.f'); }}
       onFocusOut={() => { d.editing.current = false; d.redraw(); }}>
-      <FoldIn side="right" />
       {offer && (
         <section class="tips" aria-label={x.offers[offer][0]}>
           <Tip title={x.offers[offer][0]!} text={x.offers[offer][1]!} yes={x.offerYes} no={x.offerNo} note={x.offerNote} onYes={() => void d.takeOffer(offer)} onNo={() => d.answerOffer(offer)} />

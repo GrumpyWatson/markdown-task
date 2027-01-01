@@ -42,7 +42,6 @@ tr.sel .badge { border-color: var(--field); }
 
 /* ---------- beside the title ---------- */
 .count { margin-right: 6px; font-size: 13px; white-space: nowrap; }
-.btn.details[aria-pressed=true] { background: var(--side-on); }
 .popbox { position: relative; }
 .pop {
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 6; width: 252px; max-height: min(460px, 70vh); padding: 5px;

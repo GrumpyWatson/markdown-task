@@ -35,7 +35,6 @@ function content(t: Task, column: Column, d: Desk): ComponentChildren {
     case 'steps': return t.steps.length > 0 && `${t.steps.filter((s) => s.done).length}/${t.steps.length}`;
     case 'notes': return t.notes.trim().split('\n')[0];
     case 'created': return date(t.dateCreated?.slice(0, 10));
-    case 'completed': return date(t.completedDate);
     case 'source': return t.source && sourceName(t.source);
     case 'file': return t.file;
   }

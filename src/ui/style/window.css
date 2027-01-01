@@ -1,7 +1,7 @@
 .app { display: flex; height: 100%; }
 
 /* ---------- sidebar ---------- */
-nav { flex: none; display: flex; flex-direction: column; gap: 2px; width: 216px; padding: 16px 10px 12px; border-right: 1px solid var(--line); background: var(--side); overflow-y: auto; }
+nav { flex: none; display: flex; flex-direction: column; gap: 2px; width: var(--left, 216px); max-width: 30vw; padding: 32px 10px 12px; border-right: 1px solid var(--line); background: var(--side); overflow-y: auto; }
 nav h2 { margin: 18px 10px 4px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 nav button { flex: none; display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 4px 10px; border: 1px solid transparent; border-radius: 6px; text-align: left; }
 nav button:hover { background: var(--hover); }
@@ -19,22 +19,30 @@ nav .foot .new { color: var(--accent); font-weight: 600; }
 .demo { margin: 0 2px 10px; padding: 8px 12px; border: 1px dashed var(--field); border-radius: 6px; font-size: 13px; color: var(--muted); }
 .demo button { display: block; min-height: 0; padding: 2px 0; border: 0; font-size: 13px; color: var(--ink); text-decoration: underline; }
 
+/* folded in: the signs stay, their words are for screen readers and the tip */
+nav.folded { width: 44px; padding-inline: 4px; scrollbar-width: none; }
+nav.folded button { position: relative; justify-content: center; padding-inline: 0; }
+nav.folded .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+nav.folded h2 { position: relative; height: 1px; margin: 10px 8px; background: var(--line); }
+nav.folded .n { position: absolute; top: 2px; right: 3px; margin: 0; font-size: 10px; line-height: 12px; }
+nav.folded :is(.demo, .late, .new, .warn, .more, .key) { display: none; }
+
 /* ---------- folding the columns at the sides ---------- */
-.foldin { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; color: var(--muted); opacity: .6; }
-.foldin:hover, .foldin:focus-visible { background: var(--hover); color: var(--ink); opacity: 1; }
-nav .lastrow { display: flex; align-items: center; gap: 2px; }
-nav .lastrow > :first-child { flex: 1; }
-nav .foldin { min-height: 0; padding: 0; }
-/* in the corner, where it takes no room from the details */
-aside { position: relative; }
-aside .foldin { position: absolute; top: 2px; right: 2px; }
-.rail { flex: none; display: flex; flex-direction: column; align-items: center; width: 28px; padding: 2px 0; background: var(--side); color: var(--muted); }
-.rail:hover { background: var(--hover); color: var(--ink); }
-/* the sign stays where it was in the open column */
-.rail.at-left { justify-content: flex-end; padding-bottom: 16px; border-right: 1px solid var(--line); }
-.rail.at-right { border-left: 1px solid var(--line); }
-.rail span { position: relative; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; }
-.rail i { position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--late); }
+/* the line between a column and the middle, without a width of its own */
+.edge { position: relative; z-index: 2; flex: none; width: 0; }
+.edge > i { position: absolute; top: 0; bottom: 0; left: -5px; width: 9px; cursor: col-resize; touch-action: none; }
+.edge > i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: var(--accent); opacity: 0; transition: opacity .16s; }
+.edge > i:hover::after, .edge > i:active::after { opacity: .5; }
+.edge button, .rail span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border-radius: 6px; color: var(--muted); }
+.edge button { position: absolute; top: 4px; }
+.edge.at-left button { right: 6px; background: var(--side); }
+.edge.at-left.folded button { right: 10px; }
+.edge.at-right button { left: 6px; background: var(--bg); }
+.edge button:hover, .edge button:focus-visible { background: var(--hover); color: var(--ink); }
+.rail { flex: none; display: flex; flex-direction: column; align-items: center; width: 28px; padding: 4px 0; border-left: 1px solid var(--line); background: var(--side); }
+.rail:hover { background: var(--hover); }
+.rail:hover span { color: var(--ink); }
+.edge button i { position: absolute; top: 1px; right: 1px; width: 7px; height: 7px; border-radius: 50%; background: var(--late); }
 
 /* ---------- middle ---------- */
 main { flex: 1 1 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 22px 24px 14px; }
@@ -61,15 +69,17 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 /* a place where something would land if it were dropped now */
 nav button.over, .wcol.over, .steps.over { border-color: var(--accent); }
 .days button.over { border-color: var(--ink); }
+nav button.before { box-shadow: 0 -2px 0 var(--accent); }
+nav button.after { box-shadow: 0 2px 0 var(--accent); }
 
 /* ---------- small screens ---------- */
 @media (max-width: 1080px) {
-  nav { width: 184px; }
-  aside { width: 280px; padding: 20px 16px; }
-  .app:not(.wide) .toast { left: 204px; }
+  nav:not(.folded) { width: var(--left, 184px); }
+  aside { width: var(--right, 280px); padding: 32px 16px 20px; }
+  .app:not(.wide) .toast { left: calc(min(var(--left, 184px), 30vw) + 20px); }
 }
 @media (max-width: 860px) {
-  aside, .rail.at-right { display: none; }
+  aside, .rail, .edge.at-right { display: none; }
 }
 
 /* ---------- without explanations ---------- */

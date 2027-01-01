@@ -13,7 +13,7 @@ import type { Settings } from '../settings';
 import type { Dialog } from './dialogs';
 import type { Act, Toast } from './use-actions';
 import type { Held } from './use-drag';
-import { type BoardStatus, type Listing, type View, homeOf } from './views';
+import { type BoardStatus, type Listing, type View, homeOf, looksBack } from './views';
 
 export interface ActionEnv {
   store: TaskStore; x: Texts; lang: Lang; today: Day; settings: Settings;
@@ -152,7 +152,7 @@ export function taskActions(env: ActionEnv) {
   };
   const reorder = (t: Task, index: number) => act(() => store.reorder(list, t, index), x.moved, 'move');
   const moveBy = (t: Task, by: number) => {
-    if (searching || !rows || view.kind === 'trash') return;
+    if (searching || !rows || looksBack(view)) return;
     const index = list.indexOf(t) + by;
     if (index < 0 || index >= list.length) return;
     select(t.file);
@@ -193,10 +193,14 @@ export function taskActions(env: ActionEnv) {
       if (h.step !== undefined) void extract(h, { status });
       else toStatus(h.task, status);
     },
+    onTrash: (h: Held) => {
+      if (h.step !== undefined) void act(() => store.dropStep(h.task, h.step!), x.stepGone);
+      else if (h.task.status !== 'cancelled') void discard(h.task);
+    },
     /** Between two rows, in front of the one with this index. */
     at: (index: number) => (h: Held) => {
       if (h.step !== undefined) { void extract(h, placeHere()); return; }
-      if (searching || view.kind === 'trash') return;
+      if (searching || looksBack(view)) return;
       const from = list.indexOf(h.task);
       const to = from >= 0 && from < index ? index - 1 : index;
       if (to !== from) void reorder(h.task, to);

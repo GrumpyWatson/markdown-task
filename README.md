@@ -75,8 +75,11 @@ Status, labels, deadline, steps and more. Choose, order and widen the columns, a
 | **Events of the day** | from the calendar of your Mac, only read, off at first |
 | **Raycast** | five commands, installed from the settings |
 | **Your AI** | a local MCP server, off at first. It may read, suggest, or do everything, as you choose |
+| **Your own order** | drag the entries of the sidebar to where you want them |
+| **Trash** | drag a task onto it, click the bin in its row or press <kbd>⌘</kbd> <kbd>⌫</kbd>. It can be brought back |
+| **Your own labels** | made in the sidebar or in a task, each with its colour |
 | **Clean mode** | Settings → Appearance hides explanations, examples, key hints and the entry for all commands |
-| **Room for the tasks** | <kbd>⌘</kbd> <kbd>B</kbd> folds the sidebar in, <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd> the details |
+| **Room for the tasks** | <kbd>⌘</kbd> <kbd>B</kbd> folds the sidebar in to its signs, <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd> the details. Drag their edges to change the width |
 | **Only what you need** | every area can be switched off or renamed. Light and dark, English and German |
 
 ## Install

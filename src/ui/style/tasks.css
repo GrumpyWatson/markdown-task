@@ -19,6 +19,9 @@ button.pick { cursor: grab; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; font-size: 13px; color: var(--muted); }
 .tagged { color: var(--accent); }
 .when { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; color: var(--muted); }
+.bin { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 34px; padding: 0; border-radius: 6px; color: var(--muted); opacity: 0; }
+.row:hover .bin, .row:focus-within .bin { opacity: 1; }
+.bin:hover, .bin:focus-visible { background: var(--hover); color: var(--late); }
 .tog { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 52px; height: 40px; font-size: 13px; color: var(--muted); }
 .tog[aria-expanded=true] svg { transform: rotate(90deg); }
 /* The line through a finished title is a background, so that it can be drawn from left to right. */

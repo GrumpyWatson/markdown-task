@@ -16,7 +16,7 @@ import { useEvents } from '../parts/agenda';
 import { LESSON } from '../parts/coach';
 import { type Draft, EMPTY, type EntryResult } from '../parts/entry';
 import { AREAS, type Area, type Settings, shows } from '../settings';
-import { shownColor } from '../theme';
+import { labelColor, shownColor } from '../theme';
 import { useAutoPurge, useMorning, useNotifications, useOutside, useRefresh, useSafeQuit, useUpdates } from './background';
 import type { Dialog } from './dialogs';
 import { taskActions } from './task-actions';
@@ -97,8 +97,10 @@ export function useDeskState(props: DeskProps) {
   const { act, undo, say } = actions;
 
   // ---------- what there is ----------
-  const projects = useMemo(() => unique([...folder.projects, ...tasks.flatMap((t) => t.projects.map(linkName))]).sort(byName), [tasks]);
-  const usedProjects = useMemo(() => projects.filter((p) => tasks.some((t) => hasLabel(t, p) && isOpen(t))), [projects, tasks]);
+  const projects = useMemo(() => unique([...folder.projects, ...settings.labels, ...tasks.flatMap((t) => t.projects.map(linkName))]).sort(byName), [tasks, settings.labels]);
+  const inUse = (label: string) => tasks.some((t) => hasLabel(t, label) && isOpen(t));
+  /** the labels of the sidebar: with an open task, or made by the user */
+  const usedProjects = useMemo(() => projects.filter((p) => settings.labels.includes(p) || inUse(p)), [projects, tasks]);
   const people = useMemo(() => unique(tasks.flatMap((t) => t.waitingFor ?? [])).sort(byName), [tasks]);
   const flows = [...store.flows, ...folder.flows.filter((f) => !settings.hiddenFlows.includes(f.name))];
   const hiddenFlows = folder.flows.filter((f) => settings.hiddenFlows.includes(f.name)).length;
@@ -113,7 +115,7 @@ export function useDeskState(props: DeskProps) {
   const deleted = [...tasks.filter((t) => t.status === 'cancelled').map((t) => t.file), ...store.goneFlows.map((f) => f.file!)];
 
   // ---------- what is on screen ----------
-  const scene: Scene = { tasks, today, inbox: has.review, outside, weekStart, month, unfolded, table: { show: settings.tableShow, sort: settings.tableSort, lang } };
+  const scene: Scene = { tasks, today, inbox: has.review, outside, weekStart, month, unfolded, table: { sort: settings.tableSort, lang } };
   const shown = listing(view, scene, searchText(view, draft.text, { projects, people, areas: settings.own, today }));
   const { list, rows } = shown;
   // While someone is typing in the details they must not switch to another task.
@@ -159,8 +161,14 @@ export function useDeskState(props: DeskProps) {
     else if (t.status === 'waiting') {
       setView({ kind: 'waiting' });
       if (!t.waitingFor) { panel.show(); focusSoon(() => who.current, 60); }
-    } else if (['day', 'review', 'trash'].includes(view.kind)) setView(homeOf(t, today));
+    } else if (['day', 'review', 'done', 'trash'].includes(view.kind)) setView(homeOf(t, today));
   };
+
+  /** Keeps a label in the sidebar. The others hold on to their colours, which depend on their places until then. */
+  const addLabel = (name: string, color: string) => change((s) => ({
+    labels: unique([...s.labels, name]),
+    colors: { ...Object.fromEntries(projects.map((p) => [p, labelColor(p, s.colors, projects)])), [name]: color },
+  }));
 
   /** Starts a new task for a day of the month. */
   const addOn = (day: Day) => {
@@ -221,8 +229,8 @@ export function useDeskState(props: DeskProps) {
     key: (id: string) => keyText(keyFor(settings.keys, id)),
     view, setView, go, weekStart, setWeekStart, month, setMonth, setUnfolded, dialog, setDialog, draft, setDraft, input, who, editing,
     ...shown, sel, select, selected, opened, openSteps, above,
-    tasks, active, waiting, review, left, ringing, chasing, deleted, outside, markSeen, projects, usedProjects, people, flows, hiddenFlows,
-    act, undo, say, toast: actions.toast, dismiss: actions.dismiss, once, add, addOn, do: doing, drag, purge, panel, toggleSidebar,
+    tasks, active, waiting, review, left, ringing, chasing, deleted, outside, markSeen, projects, usedProjects, inUse, people, flows, hiddenFlows,
+    act, undo, say, toast: actions.toast, dismiss: actions.dismiss, once, add, addOn, addLabel, do: doing, drag, purge, panel, toggleSidebar,
     lesson, learned, endLesson, byKey, offline, update, checkUpdate, showUpdates,
     showCommands: () => { learned('commands'); setDialog({ kind: 'commands' }); },
     agendaDay, events, offer, answerOffer, takeOffer, tips,

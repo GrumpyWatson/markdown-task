@@ -1,8 +1,8 @@
 .toast {
-  position: fixed; left: 240px; bottom: 64px; z-index: 5; display: flex; align-items: center; gap: 14px; min-height: 48px; max-width: min(640px, calc(100vw - 260px));
+  position: fixed; left: calc(min(var(--left, 216px), 30vw) + 24px); bottom: 64px; z-index: 5; display: flex; align-items: center; gap: 14px; min-height: 48px; max-width: min(640px, calc(100vw - 260px));
   padding: 7px 7px 7px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--float);
 }
-.wide .toast { left: 52px; }
+.wide .toast { left: 68px; }
 .toast p { padding-right: 9px; }
 .toast button { height: 32px; padding: 0 12px; border-radius: 6px; background: var(--accent); font-size: 13px; font-weight: 500; color: var(--accent-ink); }
 .toast .key { background: transparent; border-color: currentColor; color: inherit; }
