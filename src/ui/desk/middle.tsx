@@ -82,7 +82,7 @@ function DayStrip() {
         return (
           <button key={day} data-day={day} aria-pressed={on} class={drag.over === place ? 'over' : ''} aria-label={`${d.bucketName(day)}, ${tasks.length}`}
             onClick={() => d.go({ kind: 'day', day })} {...drag.zone(place, d.do.drop.onDay(day))}>
-            <span class="top"><b>{name}</b><kbd class="key" title={x.keyOf + (i + 1)} aria-hidden="true">{i + 1}</kbd></span>
+            <span class="top"><b>{name}</b>{d.settings.clean && tasks.length > 0 && <span class="n">{tasks.length}</span>}<kbd class="key" title={x.keyOf + (i + 1)} aria-hidden="true">{i + 1}</kbd></span>
             <span class="bars">{tasks.slice(0, 6).map((t) => <i key={t.file} style={{ background: on ? 'var(--accent-ink)' : d.color(t.project) }} />)}</span>
           </button>
         );
@@ -132,7 +132,7 @@ export function Middle() {
       <header><h1 key={title}>{title}</h1><Beside /></header>
       {!searching && !clean && <About />}
       <Ringing x={x} lang={lang} tasks={d.ringing} done={d.do.toggle} remind={d.do.remind} />
-      {calm && (onToday || view.kind === 'waiting') && <Chasing x={x} tasks={d.chasing} today={today} limit={2} actions={d.do.chase} />}
+      {calm && (onToday || (view.kind === 'waiting' && !clean)) && <Chasing x={x} tasks={d.chasing} today={today} limit={2} actions={d.do.chase} />}
       {view.kind === 'day' && <DayStrip />}
       {calm && d.agendaDay && <Agenda key={d.agendaDay} x={x} lang={lang} events={d.events} day={d.agendaDay} today={today} openSettings={() => d.setDialog({ kind: 'settings', open: 'remind' })} />}
       {view.kind !== 'flows' && <Entry x={x} lang={lang} today={today} projects={d.projects} people={d.people} areas={d.settings.own} color={d.color} draft={d.draft} setDraft={d.setDraft} submit={(r) => void d.add(r)} inputRef={d.input} clean={clean} />}

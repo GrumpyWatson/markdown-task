@@ -496,8 +496,8 @@ export const en: Texts = {
   foldOut: { left: 'Fold out the sidebar', right: 'Fold out the details' },
   needsYou: 'something needs you',
   animations: 'Animations',
-  clean: 'Clean mode: no explanations',
-  cleanText: 'Hides explanations, examples, key hints and “All commands”. Its key still works.',
+  clean: 'Clean mode: only the essentials',
+  cleanText: 'A calmer look without explanations, key hints and “All commands”. All keys still work.',
   scope: 'Scope',
   scopes: {
     simple: 'Simple: today, quick entry, steps',

@@ -29,7 +29,7 @@ function LookPart() {
       <Switch on={settings.animations} set={(animations) => change({ animations })} label={x.animations} />
       <Switch on={settings.clean} set={(clean) => change({ clean })} label={x.clean} why={x.cleanText} />
       {native && <Choice label={x.quickLook} value={settings.quick} set={(quick) => change({ quick })} options={QUICK_LOOKS.map((q) => [q, x.quickLooks[q]] as const)} />}
-      <Switch on={settings.keyTips} set={(keyTips) => change({ keyTips })} label={x.keyTips} />
+      {!settings.clean && <Switch on={settings.keyTips} set={(keyTips) => change({ keyTips })} label={x.keyTips} />}
       <ColorField name={x.accent} value={settings.accent ?? defaultAccent(dark)} set={(accent) => change({ accent })}>
         {settings.accent && <button class="btn" onClick={() => change({ accent: undefined })}>{x.reset}</button>}
       </ColorField>

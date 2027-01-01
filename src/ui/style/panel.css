@@ -15,3 +15,7 @@ aside.room { padding-bottom: 230px; }
 .tip p { margin: 3px 0 10px; }
 .tip .btn, .tip .plain { min-height: 32px; padding: 0 12px; }
 .offer small { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 1080px) { aside { width: var(--right, 280px); padding: 32px 16px 20px; } }
+@media (max-width: 860px) { aside { display: none; } }

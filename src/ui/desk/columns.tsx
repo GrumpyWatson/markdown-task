@@ -30,7 +30,7 @@ export function Columns({ glide }: { glide: { current: HTMLDivElement | null } }
   const column = ({ items, day, status }: Column) => {
     const place = `column-${day ?? status}`;
     const full = !!day && items.length >= FULL_DAY;
-    const look = ['wcol', drag.over === place && 'over', day && day < today && 'past'].filter(Boolean).join(' ');
+    const look = ['wcol', drag.over === place && 'over', day && day < today && 'past', day === today && 'now'].filter(Boolean).join(' ');
     const name = status ? x.columns[status] : day === today ? x.today : d.fmt(day!, { weekday: 'short', day: 'numeric' });
     return (
       <section key={place} data-day={day} data-status={status} class={look} {...drag.zone(place, status ? d.do.drop.onStatus(status) : d.do.drop.onDay(day!))}>

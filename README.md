@@ -78,7 +78,7 @@ Status, labels, deadline, steps and more. Choose, order and widen the columns, a
 | **Your own order** | drag the entries of the sidebar to where you want them |
 | **Trash** | drag a task onto it, click the bin in its row or press <kbd>⌘</kbd> <kbd>⌫</kbd>. It can be brought back |
 | **Your own labels** | made in the sidebar or in a task, each with its colour |
-| **Clean mode** | Settings → Appearance hides explanations, examples, key hints and the entry for all commands |
+| **Clean mode** | Settings → Appearance switches to a calmer look: fewer frames and buttons, no explanations or key hints |
 | **Room for the tasks** | <kbd>⌘</kbd> <kbd>B</kbd> folds the sidebar in to its signs, <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd> the details. Drag their edges to change the width |
 | **Only what you need** | every area can be switched off or renamed. Light and dark, English and German |
 

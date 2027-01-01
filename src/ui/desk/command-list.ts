@@ -35,7 +35,7 @@ export function commandList(d: Desk): Command[] {
     { name: c.down, key: `${ARROWS}↓`, off: noRow, run: on((t) => act.moveBy(t, 1)) },
     { id: 'prio', name: c.prio, off: !sel, run: on(act.cyclePriority) },
     { id: 'progress', name: c.progress, off: !sel, run: on((t) => act.toStatus(t, t.status === 'in-progress' ? 'open' : 'in-progress')) },
-    { id: 'remind', name: c.remind, off: !sel || !isOpen(sel), run: on((t) => { d.select(t.file); d.panel.show(); focusSoon(() => document.querySelector<HTMLElement>('#remind input, #remind button')); }) },
+    { id: 'remind', name: c.remind, off: !sel || !isOpen(sel), run: on((t) => { d.select(t.file); d.panel.show(); focusSoon(() => document.querySelector<HTMLElement>('#remind input, #remind select, #remind button')); }) },
     { id: 'discard', name: c.discard, off: !sel || sel.status === 'cancelled', run: on(act.discard) },
     { name: c.undo, key: skillKey({}, 'undo'), run: d.undo },
     goTo('day', x.today, { kind: 'day', day: today }),

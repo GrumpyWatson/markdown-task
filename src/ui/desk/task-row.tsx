@@ -30,11 +30,13 @@ function Meta({ t }: { t: Task }) {
   const d = useDesk();
   const { x } = d;
   const inbox = d.view.kind === 'review';
+  // Clean mode leaves out what the title of the list says already, and that there is nothing to say.
+  const known = d.settings.clean && !d.searching && (!t.project || (d.view.kind === 'project' && t.projects.length === 1));
   return (
     <span class="meta">
-      <Dot small color={d.color(t.project)} />
-      {t.status === 'waiting' && <span>{t.waitingFor ?? x.personOpen},</span>}
-      <span>{t.projects.map(linkName).join(', ') || x.noProject}</span>
+      {!known && <Dot small color={d.color(t.project)} />}
+      {t.status === 'waiting' && <span>{t.waitingFor ?? x.personOpen}{!known && ','}</span>}
+      {!known && <span>{t.projects.map(linkName).join(', ') || x.noProject}</span>}
       {t.recurrence && <span aria-hidden="true">↻</span>}
       {t.remindAt && isOpen(t) && <BellAt at={t.remindAt} lang={d.lang} label={x.reminder} late={isRinging(t, moment(new Date()))} />}
       {t.status === 'in-progress' && <span class="tagged">{x.inProgress}</span>}

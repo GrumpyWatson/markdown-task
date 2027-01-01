@@ -75,12 +75,8 @@ nav button.after { box-shadow: 0 2px 0 var(--accent); }
 /* ---------- small screens ---------- */
 @media (max-width: 1080px) {
   nav:not(.folded) { width: var(--left, 184px); }
-  aside { width: var(--right, 280px); padding: 32px 16px 20px; }
   .app:not(.wide) .toast { left: calc(min(var(--left, 184px), 30vw) + 20px); }
 }
 @media (max-width: 860px) {
-  aside, .rail, .edge.at-right { display: none; }
+  .rail, .edge.at-right { display: none; }
 }
-
-/* ---------- without explanations ---------- */
-[data-clean] .days .key { display: none; }

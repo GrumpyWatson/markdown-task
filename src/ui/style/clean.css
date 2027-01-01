@@ -1,0 +1,159 @@
+/* Clean mode: one frame less wherever whitespace does the same job. Colour is for labels and for what is late,
+   black is for the one thing a dialog is about. Everything else is text, and shows its edges under the pointer. */
+[data-clean] { --side-on: #f0f0f2; --soft: var(--hover); --flat: none; }
+[data-clean][data-dark] { --side-on: #1f1f23; }
+[data-clean] h1 { font-size: 20px; letter-spacing: -.02em; }
+
+/* ---------- buttons ---------- */
+[data-clean] .app .btn { min-height: 32px; padding: 0 12px; border-radius: 6px; font-size: 13px; }
+[data-clean] main .btn.main, [data-clean] aside .btn.main { background: transparent; border-color: var(--line); color: var(--ink); }
+[data-clean] main .btn.main:hover, [data-clean] aside .btn.main:hover { background: var(--hover); }
+[data-clean] main :is(.weeknav, .flowacts, .ask) .btn:not(.main), [data-clean] .row .btn.restore, [data-clean] aside .btn:not(.main) { border-color: transparent; background: transparent; color: var(--muted); }
+[data-clean] main :is(.weeknav, .flowacts, .ask) .btn:not(.main):hover, [data-clean] .row .btn.restore:hover, [data-clean] aside .btn:not(.main):hover { background: var(--side-on); color: var(--ink); }
+[data-clean] main .btn.danger:hover, [data-clean] .detailacts .btn.danger:hover { color: var(--late); }
+[data-clean] main .link, [data-clean] aside .link { text-decoration: none; }
+[data-clean] main .link:hover, [data-clean] aside .link:hover { text-decoration: underline; color: var(--ink); }
+
+/* ---------- sidebar ---------- */
+[data-clean] nav { gap: 1px; }
+[data-clean] nav button { min-height: 32px; }
+[data-clean] nav h2 { margin-top: 22px; }
+[data-clean] nav .n { opacity: .8; }
+/* the plus stands at the end of the heading */
+[data-clean] nav .addhere { align-self: flex-end; justify-content: center; width: 26px; min-height: 26px; margin: -27px 2px 1px 0; padding: 0; }
+[data-clean] nav .addhere .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-clean] nav .addhere:hover .icon { color: var(--ink); }
+
+/* ---------- days ---------- */
+[data-clean] .days { gap: 2px; padding: 3px; border-radius: 8px; background: var(--side-on); }
+[data-clean] .days button { height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; box-shadow: none; font-size: 13px; color: var(--muted); }
+[data-clean] .days button:hover { color: var(--ink); }
+[data-clean] .days button[aria-pressed=true] { background: var(--card); box-shadow: 0 1px 2px #0000001a; color: var(--ink); }
+[data-clean][data-dark] .days button[aria-pressed=true] { background: #34343a; }
+[data-clean] .days button.over { border-color: var(--box); }
+[data-clean] .days button { min-width: 0; overflow: hidden; }
+[data-clean] .days .top { justify-content: center; align-items: baseline; }
+[data-clean] .days .n { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+[data-clean] .days .key, [data-clean] .days .bars { display: none; }
+
+/* ---------- entry ---------- */
+[data-clean] main .entry input { height: 36px; }
+[data-clean] main .chips button { border-color: transparent; background: var(--side-on); font-size: 12px; }
+
+/* ---------- lists ---------- */
+[data-clean] .list > .row::after { display: none; }
+[data-clean] .row .name { font-size: 14px; }
+[data-clean] .row .pick { padding: 5px 0; }
+[data-clean] .check i { border-width: 1px; }
+/* the bin stands left of the words, so that these end at the edge */
+[data-clean] .line .when { order: 1; }
+[data-clean] .tog { order: 2; min-width: 24px; }
+[data-clean] .tog svg { opacity: 0; }
+[data-clean] .row:hover .tog svg, [data-clean] .tog:focus-visible svg, [data-clean] .tog[aria-expanded=true] svg { opacity: 1; }
+[data-clean] .ask { padding: 0 8px 10px 42px; }
+[data-clean] .ask p { margin-bottom: 6px; color: var(--muted); }
+[data-clean] .ask div { gap: 2px; margin-left: -12px; }
+
+/* people to remind, in one line each */
+[data-clean] .chasing { gap: 0; padding: 2px 0 2px 14px; background: transparent; }
+[data-clean] .chasing .ringone { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 44px; }
+[data-clean] .chasing .ringone p { flex: 1 1 180px; }
+[data-clean] .chasing .ringone p b { font-weight: 500; }
+[data-clean] .chasing .ringone p span { display: none; }
+[data-clean] .chasing .ringone > div { gap: 0; margin: 0 6px 0 -11px; }
+[data-clean] .chasing .ringone button { border-color: transparent; background: transparent; font-size: 13px; color: var(--muted); }
+[data-clean] .chasing .ringone button:hover { background: var(--side-on); color: var(--ink); }
+
+/* ---------- week and board ---------- */
+[data-clean] .week { gap: 0; }
+[data-clean] .wcol { gap: 4px; padding: 4px 6px; border-color: transparent; background: transparent; }
+[data-clean] .wcol + .wcol { border-left-color: var(--line); border-radius: 0; }
+[data-clean] .wcol.over { border-color: var(--box); border-radius: 8px; }
+[data-clean] .wcol h2 { padding: 0 8px 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+[data-clean] .wcol.now h2 { color: var(--ink); }
+[data-clean] .wcard { padding: 7px 8px; border-color: transparent; background: transparent; }
+[data-clean] .wcard:hover, [data-clean] .wcard.sel { background: var(--hover); }
+[data-clean] .wcard .name { font-size: 13.5px; }
+[data-clean] .wcard .meta { margin-top: 2px; font-size: 12px; }
+
+/* ---------- month ---------- */
+[data-clean] .month { border-width: 1px 0 0; border-radius: 0; }
+[data-clean] .month .wd { background: var(--bg); font-weight: 400; }
+[data-clean] .mday.dim { background: var(--bg); }
+[data-clean] .mday.dim .num { opacity: .5; }
+[data-clean] .mtask { background: transparent; }
+[data-clean] .mtask:hover, [data-clean] .mtask.sel { border-color: transparent; background: var(--hover); }
+
+/* ---------- table ---------- */
+[data-clean] .tablebox { border-width: 0; border-radius: 0; }
+[data-clean] th { background: var(--bg); }
+[data-clean] th > button { font-weight: 400; }
+[data-clean] th[aria-sort=none] .icon { opacity: 0; }
+[data-clean] th:hover .icon { opacity: .6; }
+[data-clean] .grip::after { opacity: 0; }
+[data-clean] thead:hover .grip::after { opacity: 1; }
+[data-clean] td { height: 40px; }
+[data-clean] td .badge { padding: 0 7px; border-color: transparent; background: var(--side-on); color: var(--ink); font-weight: 400; }
+[data-clean] td .badge.line, [data-clean] td .badge[data-status=open] { padding: 0; background: transparent; }
+[data-clean] td .badge[data-status=open] { color: var(--muted); }
+[data-clean] td .badge.late { padding: 0; background: transparent; }
+[data-clean] .prio.normal { visibility: hidden; }
+
+/* ---------- flows ---------- */
+[data-clean] .flow { gap: 8px; padding: 16px; }
+[data-clean] .flow h2 { font-size: 14px; }
+[data-clean] .flow ol { color: var(--muted); font-size: 13px; }
+[data-clean] .flowacts { gap: 2px; }
+
+/* ---------- details: names on the left, values on the right ---------- */
+[data-clean] aside { gap: 1px; padding: 32px 16px 20px; }
+[data-clean] aside .two { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+[data-clean] aside label:not(.bare) { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 0; min-height: 32px; padding-left: 8px; font-weight: 400; color: var(--muted); }
+[data-clean] aside .f { min-height: 32px; padding: 4px 8px; border-color: transparent; background-color: transparent; font-size: 13px; }
+[data-clean] aside .f:hover { border-color: transparent; background-color: var(--hover); }
+[data-clean] aside .f:focus-visible { border-color: var(--box); background-color: transparent; }
+[data-clean] aside select.f { padding-right: 24px; background-image: none; }
+[data-clean] aside select.usual { color: var(--muted); }
+[data-clean] aside input::-webkit-calendar-picker-indicator { opacity: 0; }
+[data-clean] aside input:hover::-webkit-calendar-picker-indicator { opacity: .6; }
+/* an empty date says so */
+[data-clean] aside label:has(> input.blank:not(:focus, [placeholder]))::after { content: '–'; grid-area: 1 / 2; padding-left: 9px; pointer-events: none; }
+[data-clean] aside label:has(> input.blank:not(:focus, [placeholder])) > input { grid-area: 1 / 2; }
+[data-clean] .bare > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-clean] .bare.title .f { margin-bottom: 8px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; text-overflow: ellipsis; }
+[data-clean] .bare.notes { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+[data-clean] .bare.notes .f { min-height: 72px; resize: none; }
+[data-clean] aside > .small, [data-clean] #remind .link { padding-left: 8px; font-size: 13px; }
+[data-clean] aside > .small { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; min-height: 32px; }
+[data-clean] aside > p.small { display: block; min-height: 0; margin-top: 6px; font-size: 12px; }
+[data-clean] #remind .link { min-height: 0; margin: 0; padding: 0 0 6px 112px; }
+[data-clean] .areapick { gap: 4px; margin: 0; }
+[data-clean] .areapick button { padding: 2px 8px; border-color: transparent; background: transparent; font-size: 13px; color: var(--muted); }
+[data-clean] .areapick button:hover, [data-clean] .areapick button[aria-pressed=true] { border-color: transparent; background: var(--side-on); color: var(--ink); }
+[data-clean] aside > .btn { align-self: flex-start; margin: 0 0 0 104px; padding: 0 8px; }
+[data-clean] .detailacts { flex-flow: row wrap; gap: 0; margin: 8px 0 0 -4px; }
+
+/* suggestions wait below, folded in */
+[data-clean] .tipbox { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; }
+[data-clean] .tipbox summary { padding: 6px 8px; border-radius: 6px; color: var(--muted); list-style: none; cursor: pointer; }
+[data-clean] .tipbox summary::-webkit-details-marker { display: none; }
+[data-clean] .tipbox summary:hover { background: var(--hover); color: var(--ink); }
+[data-clean] .tipbox .tips { gap: 0; margin: 0; }
+[data-clean] .tipbox h2 { display: none; }
+[data-clean] .tip { padding: 10px 8px; border: 0; background: transparent; }
+[data-clean] .tip b { font-weight: 500; }
+[data-clean] .tip p { color: var(--muted); }
+
+[data-clean] .toast { min-height: 42px; padding: 5px 5px 5px 14px; font-size: 13px; }
+[data-clean] .toast button { height: 28px; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+[data-clean] .toast button:hover { background: var(--hover); }
+
+/* ---------- dialogs ---------- */
+[data-clean] dialog { border-radius: 8px; }
+[data-clean] dialog h2 { font-size: 16px; }
+[data-clean] dialog form.set > h2 + p { display: none; }
+[data-clean] .group summary { min-height: 42px; font-weight: 500; }
+[data-clean] .color input { width: 20px; height: 20px; border-radius: 50%; overflow: hidden; }
+[data-clean] .color input::-webkit-color-swatch-wrapper { padding: 0; }
+[data-clean] .color input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+[data-clean] .color { min-height: 32px; }

@@ -4,6 +4,7 @@ import type { Task } from '../../core/task';
 import { formatMoment } from '../format';
 import type { Lang, Texts } from '../i18n';
 import { Bell } from '../icons';
+import { Choice } from './basics';
 
 const inMinutes = (n: number): Moment => moment(new Date(Date.now() + n * 60_000));
 const SHOWN = 3;
@@ -35,22 +36,24 @@ export function Ringing({ x, lang, tasks, done, remind }: { x: Texts; lang: Lang
   );
 }
 
-/** In the details: common times as buttons, any other in the field. */
-export function ReminderField({ x, value, own, setOwn, remind, field }: { x: Texts; value?: Moment; own: boolean; setOwn: (own: boolean) => void; remind: (at: Moment | undefined) => void; field: ComponentChildren }) {
+/** In the details: common times as buttons, or in clean mode as a list, and any other in the field. */
+export function ReminderField({ x, value, own, setOwn, remind, field, clean }: { x: Texts; value?: Moment; own: boolean; setOwn: (own: boolean) => void; remind: (at: Moment | undefined) => void; field: ComponentChildren; clean: boolean }) {
   const now = moment(new Date());
   const today = now.slice(0, 10);
   if (value || own) {
     const clear = () => { setOwn(false); if (value) remind(undefined); };
-    return <div id="remind"><label>{x.reminder}{field}</label><button class="link" onClick={clear}>{x.noReminder}</button></div>;
+    return <div id="remind"><label>{clean ? x.tableColumns.remindAt : x.reminder}{field}</label><button class="link" onClick={clear}>{x.noReminder}</button></div>;
   }
+  const times: [name: string, use: () => void][] = [
+    [x.inHour, () => remind(inMinutes(60))],
+    ...(now < `${today}T17:00` ? [[x.at17, () => remind(`${today}T17:00`)] as [string, () => void]] : []),
+    [x.tomorrow9, () => remind(`${addDays(today, 1)}T09:00`)],
+    [x.ownTime, () => setOwn(true)],
+  ];
+  if (clean) return <div id="remind"><Choice label={x.tableColumns.remindAt} value="" usual="" options={[['', x.never], ...times.map(([name]) => [name, name] as const)]} set={(name) => times.find(([n]) => n === name)?.[1]()} /></div>;
   return (
     <div id="remind" class="small">{x.reminder}
-      <div class="areapick">
-        <button onClick={() => remind(inMinutes(60))}>{x.inHour}</button>
-        {now < `${today}T17:00` && <button onClick={() => remind(`${today}T17:00`)}>{x.at17}</button>}
-        <button onClick={() => remind(`${addDays(today, 1)}T09:00`)}>{x.tomorrow9}</button>
-        <button onClick={() => setOwn(true)}>{x.ownTime}</button>
-      </div>
+      <div class="areapick">{times.map(([name, use]) => <button key={name} onClick={use}>{name}</button>)}</div>
     </div>
   );
 }

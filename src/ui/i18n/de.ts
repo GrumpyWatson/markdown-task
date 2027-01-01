@@ -494,8 +494,8 @@ export const de = {
   foldOut: { left: 'Seitenleiste ausklappen', right: 'Details ausklappen' },
   needsYou: 'etwas braucht dich',
   animations: 'Animationen',
-  clean: 'Aufgeräumt: ohne Erklärungen',
-  cleanText: 'Blendet Erklärungen, Beispiele, Tastenhinweise und „Alle Befehle“ aus. Die Taste dafür geht weiter.',
+  clean: 'Aufgeräumt: nur das Nötigste',
+  cleanText: 'Ruhiger gestaltet, ohne Erklärungen, Tastenhinweise und „Alle Befehle“. Alle Tasten gehen weiter.',
   scope: 'Umfang',
   scopes: {
     simple: 'Einfach: Heute, Schnelleingabe, Schritte',

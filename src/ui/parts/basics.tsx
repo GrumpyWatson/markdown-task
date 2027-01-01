@@ -20,11 +20,11 @@ export const Switch = ({ on, set, label, why, disabled, children }: { on: boolea
   </label>
 );
 
-interface ChoiceProps<T extends string | number> { label: ComponentChildren; value: T; options: readonly (readonly [T, string])[]; set: (v: T) => void }
-export function Choice<T extends string | number>({ label, value, options, set }: ChoiceProps<T>) {
+interface ChoiceProps<T extends string | number> { label: ComponentChildren; value: T; options: readonly (readonly [T, string])[]; set: (v: T) => void; /** the value that needs no attention */ usual?: T }
+export function Choice<T extends string | number>({ label, value, options, set, usual }: ChoiceProps<T>) {
   return (
     <label>{label}
-      <select class="f" value={value} onChange={(e) => set(options[e.currentTarget.selectedIndex]![0])}>
+      <select class={value === usual ? 'f usual' : 'f'} value={value} onChange={(e) => set(options[e.currentTarget.selectedIndex]![0])}>
         {options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
       </select>
     </label>

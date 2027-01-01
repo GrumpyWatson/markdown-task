@@ -235,6 +235,24 @@ await settle(p);
 assert.equal(await select.inputValue(), was);
 ok('own labels');
 
+// ---------- the details in clean mode ----------
+{
+  await nav('Today');
+  await p.locator('.row:not(.is-done) .pick').nth(1).click();
+  await p.locator('#remind select').selectOption({ index: 1 });
+  await settle(p);
+  assert.ok(await p.locator('#remind input').inputValue(), 'a reminder from the list');
+  await p.locator('h1').click();
+  await p.keyboard.press(`${MOD}+z`);
+  await settle(p);
+  assert.equal(await p.locator('#remind select').count(), 1);
+  assert.equal(await p.locator('aside > .tips').count(), 0);
+  await p.setViewportSize({ width: 800, height: 700 });
+  assert.ok(!(await p.locator('aside').isVisible()), 'no details beside the list in a small window');
+  await p.setViewportSize({ width: 1240, height: 820 });
+  ok('the details in clean mode');
+}
+
 // ---------- deleting ----------
 {
 await nav('Today');

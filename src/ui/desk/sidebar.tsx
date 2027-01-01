@@ -92,6 +92,9 @@ export function Sidebar() {
   const plain = (kind: 'review' | 'week' | 'month' | 'board' | 'table' | 'flows', count?: number): Entry[] => (has[kind] ? [{ id: kind, name: x[kind], icon: kind, to: { kind }, on: view.kind === kind, count }] : []);
   const inArea = (name: string) => tasks.filter((t) => isOpen(t) && t.areas.includes(name)).length;
   const labels = [...d.usedProjects, ...(tasks.some((t) => !t.project && isOpen(t)) ? [undefined] : [])];
+  const { clean } = d.settings;
+  const inHeading = clean && !folded;
+  const addLabel = <button class={inHeading ? 'addarea addhere' : 'addarea'} title={inHeading ? x.newLabel : tip(x.newLabel)} onClick={() => d.setDialog({ kind: 'label' })}><Icon name="add" /><Name>{x.newLabel}</Name></button>;
   const views: Entry[] = [
     { id: 'today', name: x.today, icon: 'today', to: { kind: 'day', day: today }, on: view.kind === 'day', count: d.active.filter((t) => bucketOf(t, today) === today).length, mark: 'today', drop: ['today', drop.onDay(today)] },
     ...plain('review', d.review.length),
@@ -104,11 +107,13 @@ export function Sidebar() {
     <nav class={folded ? 'folded' : ''} aria-label={x.views}>
       {d.demo && <p class="demo">{x.demoFolder}<button onClick={session.back ?? session.leave}>{session.back ? x.backToFolder : x.pick}</button></p>}
       <Movable entries={views} />
-      <button class="addarea" title={tip(x.newArea)} onClick={() => d.setDialog({ kind: 'area' })}><Icon name="add" /><Name>{x.newArea}</Name></button>
+      {/* The settings have it, too. */}
+      {!clean && <button class="addarea" title={tip(x.newArea)} onClick={() => d.setDialog({ kind: 'area' })}><Icon name="add" /><Name>{x.newArea}</Name></button>}
       {has.projects && <>
         <h2><Name>{x.projects}</Name></h2>
+        {inHeading && addLabel}
         <Movable entries={labels.map((name) => ({ id: `label:${name ?? ''}`, name: name ?? x.noProject, color: d.color(name), to: { kind: 'project', name }, on: view.kind === 'project' && view.name === name, drop: [`label-${name}`, drop.onLabel(name)] }))} />
-        <button class="addarea" title={tip(x.newLabel)} onClick={() => d.setDialog({ kind: 'label' })}><Icon name="add" /><Name>{x.newLabel}</Name></button>
+        {!inHeading && addLabel}
       </>}
       <div class="foot">
         {d.offline && <p class="late" role="alert">{x.readFail}</p>}
@@ -117,7 +122,7 @@ export function Sidebar() {
         {d.store.problems.length > 0 && <button class="warn" onClick={() => d.setDialog({ kind: 'problems' })}>{x.problems(d.store.problems.length)}</button>}
         {!has.waiting && d.waiting.length > 0 && <button class="more" onClick={() => go({ kind: 'waiting' })}>{x.hiddenIn(d.waiting.length, x.waiting)}</button>}
         <Item name={x.trash} icon="trash" to={{ kind: 'trash' }} on={view.kind === 'trash'} drop={['trash', drop.onTrash]} />
-        {!d.settings.clean && <button title={tip(x.allCommands)} onClick={d.showCommands}><Icon name="commands" /><Name>{x.allCommands}</Name>{d.key('commands') && <Key>{d.key('commands')}</Key>}</button>}
+        {!clean && <button title={tip(x.allCommands)} onClick={d.showCommands}><Icon name="commands" /><Name>{x.allCommands}</Name>{d.key('commands') && <Key>{d.key('commands')}</Key>}</button>}
         <button title={tip(x.settings)} onClick={() => d.setDialog({ kind: 'settings' })}><Icon name="settings" /><Name>{x.settings}</Name></button>
       </div>
     </nav>

@@ -22,6 +22,7 @@ const DateField = ({ label, value, save }: { label: string; value?: Day; save: (
 function Details({ t }: { t: Task }) {
   const d = useDesk();
   const { x, lang, act, store } = d;
+  const { clean } = d.settings;
   const [withDue, setWithDue] = useState(false);
   const [ownTime, setOwnTime] = useState(false);
   const open = isOpen(t);
@@ -37,32 +38,32 @@ function Details({ t }: { t: Task }) {
   };
   return (
     <>
-      <label>{x.title}<Field required value={t.title} save={(v) => void act((f) => store.rename(t, v, f), x.changed)} /></label>
+      <label class="bare title"><span>{x.title}</span><Field required value={t.title} save={(v) => void act((f) => store.rename(t, v, f), x.changed)} /></label>
       {waiting && <>
-        <label>{x.who}<Field inputRef={d.who} value={t.waitingFor ?? ''} placeholder={x.personOpen} save={(v) => void act((f) => store.wait(t, v, f), x.changed)} /></label>
+        <label>{clean ? x.waiting : x.who}<Field inputRef={d.who} value={t.waitingFor ?? ''} placeholder={x.personOpen} save={(v) => void act((f) => store.wait(t, v, f), x.changed)} /></label>
         <button class="btn" onClick={() => void d.do.copyFollowUp(t)}>{x.copyFollowUp}</button>
       </>}
       <div class="two">
-        <DateField label={waiting ? x.followUp : x.day} value={t.scheduled} save={(day) => void d.do.schedule(t, day)} />
-        {t.due || withDue
-          ? <DateField label={x.due} value={t.due} save={(day) => void act((f) => store.setDue(t, day, f), x.changed)} />
+        <DateField label={waiting ? x.followUp : clean ? x.tableColumns.scheduled : x.day} value={t.scheduled} save={(day) => void d.do.schedule(t, day)} />
+        {t.due || withDue || clean
+          ? <DateField label={clean ? x.tableColumns.due : x.due} value={t.due} save={(day) => void act((f) => store.setDue(t, day, f), x.changed)} />
           : <button class="link addline" onClick={() => setWithDue(true)}>{x.addDue}</button>}
       </div>
       {open && <>
-        <ReminderField x={x} value={t.remindAt} own={ownTime} setOwn={setOwnTime} remind={(at) => d.do.remind(t, at)}
+        <ReminderField x={x} clean={clean} value={t.remindAt} own={ownTime} setOwn={setOwnTime} remind={(at) => d.do.remind(t, at)}
           field={<Field type="datetime-local" value={t.remindAt ?? ''} save={(v) => d.do.remind(t, v ? v.slice(0, 16) : undefined)} />} />
-        <Choice label={x.repeat} value={rule ?? ''} options={[['', x.never], ...rules]} set={(r) => void act((f) => store.setRecurrence(t, r || undefined, f), x.changed)} />
+        <Choice label={x.repeat} usual="" value={rule ?? ''} options={[['', x.never], ...rules]} set={(r) => void act((f) => store.setRecurrence(t, r || undefined, f), x.changed)} />
       </>}
       <div class="two">
-        <Choice label={x.oneProject} value={t.project ?? ''} options={[['', x.noProject], ...d.projects.map((p) => [p, p] as const), [NEW, `+ ${x.newLabel}`]]}
+        <Choice label={x.oneProject} usual="" value={t.project ?? ''} options={[['', x.noProject], ...d.projects.map((p) => [p, p] as const), [NEW, `+ ${x.newLabel}`]]}
           set={(p) => (p === NEW ? d.setDialog({ kind: 'label', task: t }) : void act((f) => store.setProject(t, p || undefined, f), x.project))} />
-        <Choice label={x.prio} value={t.priority} options={(['low', 'normal', 'high'] as const).map((p) => [p, x[p]] as const)} set={(p) => void act((f) => store.setPriority(t, p, f), x.changed, 'prio')} />
+        <Choice label={x.prio} usual="normal" value={t.priority} options={(['low', 'normal', 'high'] as const).map((p) => [p, x[p]] as const)} set={(p) => void act((f) => store.setPriority(t, p, f), x.changed, 'prio')} />
       </div>
       {d.settings.own.length > 0 && <div class="small">{x.inAreas}<div class="areapick">{d.settings.own.map(area)}</div></div>}
-      <label>{x.notes}<Field long value={t.notes} save={(v) => void act((f) => store.setNotes(t, v, f), x.changed)} /></label>
+      <label class="bare notes"><span>{x.notes}</span><Field long value={t.notes} placeholder={clean ? x.notes : undefined} save={(v) => void act((f) => store.setNotes(t, v, f), x.changed)} /></label>
       {links.length > 0 && <div class="small">{x.links}<div class="links">{links.map((l) => <button key={l.url} class="link" title={l.url} aria-label={x.openLink + l.label} onClick={() => openLink(l.url)}>{l.label} ↗</button>)}</div></div>}
       {t.source && <p class="small">{x.source}: {t.source.replace(/^\[\[|\]\]$/g, '')}</p>}
-      <p class="small">{x.file}: {t.file}</p>
+      {!clean && <p class="small">{x.file}: {t.file}</p>}
       {d.purge.able && t.status === 'cancelled' && <div class="detailacts"><button class="btn danger" onClick={() => d.setDialog({ kind: 'purge', files: [t.file] })}>{x.purge}</button></div>}
       {open && (
         <div class="detailacts">
@@ -110,6 +111,7 @@ function Suggestions(): ComponentChildren {
 export function SidePanel() {
   const d = useDesk();
   const { x, offer, lesson } = d;
+  const { clean } = d.settings;
   const suggesting = d.tips.length > 0 && d.view.kind !== 'review' && !looksBack(d.view) && lesson === undefined;
   return (
     <aside class={lesson === undefined ? '' : 'room'} aria-label={x.details}
@@ -120,8 +122,9 @@ export function SidePanel() {
           <Tip title={x.offers[offer][0]!} text={x.offers[offer][1]!} yes={x.offerYes} no={x.offerNo} note={x.offerNote} onYes={() => void d.takeOffer(offer)} onNo={() => d.answerOffer(offer)} />
         </section>
       )}
-      {suggesting && <Suggestions />}
-      {d.sel ? <Details key={d.sel.file} t={d.sel} /> : <p class="muted">{x.none}</p>}
+      {suggesting && !clean && <Suggestions />}
+      {d.sel ? <Details key={d.sel.file} t={d.sel} /> : !clean && <p class="muted">{x.none}</p>}
+      {suggesting && clean && <details class="tipbox"><summary>{x.suggestions} · {d.tips.length}</summary><Suggestions /></details>}
     </aside>
   );
 }
