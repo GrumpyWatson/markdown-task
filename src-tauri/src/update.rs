@@ -3,8 +3,8 @@
 use serde::{Deserialize, Serialize};
 use std::process::Command;
 
-const API: &str = "https://api.github.com/repos/jnbp/markdown-task/releases/latest";
-const PAGE: &str = "https://github.com/jnbp/markdown-task/releases";
+const API: &str = "https://api.github.com/repos/GrumpyWatson/markdown-task/releases/latest";
+const PAGE: &str = "https://github.com/GrumpyWatson/markdown-task/releases";
 
 #[derive(Deserialize)]
 struct Release {
