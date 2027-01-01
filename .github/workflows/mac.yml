@@ -1,5 +1,9 @@
 # Builds the Mac app. Every push to a branch gives a ZIP to try; a tag such as v0.2.0 also publishes it as a release,
 # which is where the app looks for updates.
+#
+# With the secrets below the app is signed with a Developer ID and checked by Apple (notarised), so macOS opens it
+# without a warning. They are described in docs/DEVELOPMENT.md. Without them the ZIP is for testing only,
+# and a release is refused.
 name: Mac app
 on:
   push:
@@ -27,10 +31,49 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build:raycast
-      - name: Build the app
+      - name: Is everything there to sign?
+        id: apple
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_FILE: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          missing=""
+          for name in CERTIFICATE PASSWORD IDENTITY ISSUER KEY KEY_FILE; do [ -n "${!name}" ] || missing="$missing $name"; done
+          if [ -z "$missing" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ready=no" >> "$GITHUB_OUTPUT"
+          echo "::warning::Not signed for Apple, missing:$missing. macOS will refuse to open this app."
+          case "$GITHUB_REF" in refs/tags/*) echo "::error::A release has to be signed."; exit 1;; esac
+      - name: Build the app, signed and checked by Apple
+        if: steps.apple.outputs.ready == 'yes'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_FILE: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY.p8"
+          trap 'rm -f "$APPLE_API_KEY_PATH"' EXIT
+          (umask 077; printf '%s\n' "$KEY_FILE" > "$APPLE_API_KEY_PATH")
+          unset KEY_FILE
+          export RUSTFLAGS="--remap-path-prefix=$HOME=/build"
+          npx tauri build --bundles app --config "$(jq -nc --arg id "$APPLE_SIGNING_IDENTITY" '{bundle: {macOS: {signingIdentity: $id}}}')"
+      - name: Build the app for testing
+        if: steps.apple.outputs.ready != 'yes'
         run: |
           export RUSTFLAGS="--remap-path-prefix=$HOME=/build"
           npx tauri build --bundles app
+      - name: macOS would open it
+        if: steps.apple.outputs.ready == 'yes'
+        run: |
+          app="src-tauri/target/release/bundle/macos/Markdown Task.app"
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=2 "$app"
       - name: Pack it
         run: |
           app="src-tauri/target/release/bundle/macos/Markdown Task.app"

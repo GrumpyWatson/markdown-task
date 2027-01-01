@@ -9,6 +9,23 @@ Both scripts check the tools, run the tests, build and install.
 
 The settings of the app offer to install the Raycast extension. `scripts/install-raycast.command` is the second way.
 
+## Builds on GitHub
+
+Every push builds the Mac app and keeps it as a ZIP under **Actions**. Pushing a tag such as `v0.2.0` publishes it as a release, which the app then offers as an update.
+
+macOS opens a downloaded app without a warning only if Apple has checked it. That needs a paid membership in the [Apple Developer Program](https://developer.apple.com/programs/) and these secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | What it is |
+|---|---|
+| `APPLE_CERTIFICATE` | the certificate "Developer ID Application" with its private key, exported as `.p12`, in Base64: `base64 -i certificate.p12 \| pbcopy` |
+| `APPLE_CERTIFICATE_PASSWORD` | the password chosen for the `.p12` |
+| `APPLE_SIGNING_IDENTITY` | the name of the certificate, `Developer ID Application: Name (TEAMID)` |
+| `APPLE_API_ISSUER` | the Issuer ID, from App Store Connect → Users and Access → Integrations |
+| `APPLE_API_KEY` | the Key ID from the same page |
+| `APPLE_API_KEY_P8` | the content of the downloaded file `AuthKey_….p8` |
+
+Without them the build still runs, but is only for testing, and a release is refused.
+
 ## Parts
 
 - **Desktop app** (Tauri 2): main window, small window from the menu bar or a global shortcut
