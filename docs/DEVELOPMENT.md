@@ -35,6 +35,7 @@ npm run build:raycast            # the Raycast extension, which the app carries 
 npx tauri dev
 
 node scripts/check-ui.mjs        # drives the test version in Chrome
+node scripts/check-views.mjs     # the month, the table and the clean mode
 node scripts/check-setup.mjs     # walks through the first start
 node scripts/check-quick.mjs     # opens the small window in all three looks
 node scripts/check-keys.mjs      # own keys and the trash

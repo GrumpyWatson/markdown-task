@@ -57,12 +57,25 @@ Drag tasks from day to day, or press <kbd>1</kbd> to <kbd>5</kbd>. A review of t
 <kbd>?</kbd> lists every command. Click a key to change it, also for your own labels and areas.
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/month.png" alt="The month as a calendar, with the tasks on their days">
+<h3>The whole month</h3>
+Drag tasks between days and weeks. Click the number of a day to add a task there.
+</td>
+<td width="50%" valign="top">
+<img src="docs/table.png" alt="All tasks as a table, with the list of columns open">
+<h3>A table with your columns</h3>
+Status, labels, deadline, steps and more. Choose, order and resize the columns, and sort by any of them.
+</td>
+</tr>
 </table>
 
 **And also**
 
 | | |
 |---|---|
+| **Clean mode** | Settings → Appearance: no explanations, examples or key hints |
 | **Waiting for** | Who owes you what, since when, and when to follow up |
 | **Flows** | Steps you need again and again, ready to start |
 | **Reminders** | At a time of your choice, as a notification |
@@ -127,6 +140,6 @@ More about [all the fields](docs/DEVELOPMENT.md#fields).
 
 ## Licence
 
-[MIT](LICENSE). The app contains other open source software and the font Instrument Sans; [THIRD-PARTY.txt](THIRD-PARTY.txt) lists it all.
+[MIT](LICENSE). The app contains other open source software and the font Geist; [THIRD-PARTY.txt](THIRD-PARTY.txt) lists it all.
 
 All tasks in the pictures are invented.

@@ -137,7 +137,7 @@ export function Quick() {
       <Ringing x={x} lang={settings.lang} tasks={ringing} done={finish} remind={setReminder} />
       <Chasing x={x} tasks={chasing} today={today} limit={1} copy={(t) => void copyText(x.followUpText(t.waitingFor, t.title)).then(() => waitOn(t, x.chased))} done={finish} wait={(t) => void waitOn(t, x.waitOn)} mine={(t) => void act(() => store.takeBack(t, today))} />
       <div class="in qentry" style={{ '--i': 1 }} onKeyDown={fold}>
-        <Entry x={x} lang={settings.lang} today={today} projects={projects} people={people} areas={areas} color={(p) => projectColor(p, settings.colors, projects, dark)} draft={draft} setDraft={(s) => { setDraft(s); setMessage(''); }} notes={notes} setNotes={setNotes} submit={(r) => void add(r)} inputRef={input} small />
+        <Entry x={x} lang={settings.lang} today={today} projects={projects} people={people} areas={areas} color={(p) => projectColor(p, settings.colors, projects, dark)} draft={draft} setDraft={(s) => { setDraft(s); setMessage(''); }} notes={notes} setNotes={setNotes} submit={(r) => void add(r)} inputRef={input} small clean={settings.clean} />
       </div>
       {look === 'slim' && <div class="qhead in" style={{ '--i': 2 }}><span>{x.today}</span><span>{left ? x.openCount(left) : ''}</span></div>}
       {look === 'input' && <button class="qpeek in" style={{ '--i': 2 }} aria-expanded={peek} onClick={() => setPeek(!peek)}><span>{x.today} <b>{left || ''}</b></span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5l4 4 4-4" /></svg></button>}

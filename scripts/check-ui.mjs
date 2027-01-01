@@ -10,7 +10,9 @@ const url = `http://localhost:${server.address().port}/`;
 mkdirSync('/tmp/shots', { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const errors = [];
-const page = async (opt = {}) => { const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'de-DE', ...opt }); const p = await c.newPage(); p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && errors.push(m.text())); return p; };
+// A Tuesday: the samples spread over the week, so what is on screen must not depend on when this runs.
+const NOW = new Date(2026, 11, 22, 10);
+const page = async (opt = {}) => { const c = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'de-DE', ...opt }); await c.clock.install({ time: NOW }); const p = await c.newPage(); p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && errors.push(m.text())); return p; };
 const ok = (n) => console.log('ok  ', n);
 const h1 = (p) => p.locator('h1').innerText();
 const names = (p) => p.locator('.row .name').allInnerTexts();

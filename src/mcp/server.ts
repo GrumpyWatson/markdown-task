@@ -54,7 +54,7 @@ const projectOf = (name: string, folder: BrainFolder, store: TaskStore) => {
   return p;
 };
 
-const server = new McpServer({ name: 'markdown-task', version: '0.1.0' }, { instructions: `Tasks of the user, one Markdown file each. ${DATA} "due" is a real deadline and never invented; "scheduled" is the day the user wants to work on it.` });
+const server = new McpServer({ name: 'markdown-task', version: '0.2.0' }, { instructions: `Tasks of the user, one Markdown file each. ${DATA} "due" is a real deadline and never invented; "scheduled" is the day the user wants to work on it.` });
 const ro = { readOnlyHint: true, openWorldHint: false };
 const rw = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
 

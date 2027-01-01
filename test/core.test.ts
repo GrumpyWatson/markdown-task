@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { addDays } from '../src/core/dates';
+import { addDays, firstOfMonth, monthDays } from '../src/core/dates';
+import { COLUMNS, DEFAULT_COLUMNS, moveColumn, nextSort, readColumns, readSort, sortTasks } from '../src/core/table';
 import { addSteps, arrangeStep, markStep, readSteps, stepLabel, setField, setNotes, toggleStep } from '../src/core/document';
 import { addIdea, parseFlow } from '../src/core/flows';
 import { meetingLink, minutesTaken, nextEvent, sortEvents } from '../src/core/agenda';
@@ -907,5 +908,49 @@ describe('found by the review', () => {
     expect(get('a.md').notes).toBe('    code\n    more');
     await store.setNotes(get('a.md'), `${get('a.md').notes}\nend`);
     expect(dir.text('a.md')).toContain('\n\n    code\n    more\nend\n');
+  });
+});
+
+describe('month', () => {
+  it('covers whole weeks from Monday to Sunday', () => {
+    expect(monthDays('2027-01-15')).toHaveLength(35);
+    expect(monthDays('2027-01-15')[0]).toBe('2026-12-28');
+    expect(monthDays('2027-01-15').at(-1)).toBe('2027-01-31');
+    // February 2027 is exactly four weeks, August 2026 touches six
+    expect(monthDays('2027-02-01')).toHaveLength(28);
+    expect(monthDays('2026-08-31')).toHaveLength(42);
+  });
+  it('moves by month, also over the year and from the 31st', () => {
+    expect(firstOfMonth('2026-12-31', 1)).toBe('2027-01-01');
+    expect(firstOfMonth('2027-01-31', -1)).toBe('2026-12-01');
+    expect(firstOfMonth('2027-01-31', 1)).toBe('2027-02-01');
+  });
+});
+
+describe('table', () => {
+  const task = (title: string, extra = '') => parseTask(`${title}.md`, `---\ntype: Task\ntitle: ${title}\nstatus: open\n${extra}---\n`)!;
+  it('reads saved columns without trusting them', () => {
+    expect(readColumns([])).toEqual(DEFAULT_COLUMNS);
+    expect(readColumns(['due', 'nonsense', 'due'])).toEqual(['title', 'due']);
+    expect(readColumns(['due', 'title'])).toEqual(['due', 'title']);
+    expect(readColumns([...COLUMNS])).toHaveLength(COLUMNS.length);
+  });
+  it('moves a column before or behind another', () => {
+    expect(moveColumn(['title', 'status', 'due'], 'due', 'title', false)).toEqual(['due', 'title', 'status']);
+    expect(moveColumn(['title', 'status', 'due'], 'title', 'status', true)).toEqual(['status', 'title', 'due']);
+    expect(moveColumn(['title', 'status'], 'title', 'title', true)).toEqual(['title', 'status']);
+  });
+  it('a heading sorts up, down and not at all', () => {
+    expect([nextSort('', 'due'), nextSort('due', 'due'), nextSort('due:down', 'due'), nextSort('due:down', 'title')]).toEqual(['due', 'due:down', '', 'title']);
+    expect(readSort('nonsense')).toBeUndefined();
+  });
+  it('sorts with empty cells last in both directions', () => {
+    const all = [task('B', 'due: 2027-01-05\n'), task('None'), task('A', 'due: 2027-01-02\npriority: high\n')];
+    const names = (s: string) => sortTasks(all, readSort(s), 'de').map((t) => t.title);
+    expect(names('')).toEqual(['B', 'None', 'A']);
+    expect(names('due')).toEqual(['A', 'B', 'None']);
+    expect(names('due:down')).toEqual(['B', 'A', 'None']);
+    expect(names('priority')).toEqual(['A', 'B', 'None']);
+    expect(sortTasks([task('Kapitel 10'), task('Ähre'), task('Kapitel 9')], readSort('title'), 'de').map((t) => t.title)).toEqual(['Ähre', 'Kapitel 9', 'Kapitel 10']);
   });
 });

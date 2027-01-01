@@ -7,8 +7,8 @@ const common = { bundle: true, minify: true, write: false, legalComments: 'none'
 const ui = await build({ ...common, entryPoints: ['src/ui/app.tsx'], format: 'iife', target: ['chrome120', 'safari16.4'], jsx: 'automatic', jsxImportSource: 'preact' });
 const js = ui.outputFiles[0].text;
 const css = readFileSync('src/ui/style.css', 'utf8');
-const fontFile = 'node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2';
-const face = (src) => `@font-face{font-family:'Instrument Sans Variable';font-weight:400 700;src:url(${src}) format('woff2')}\n`;
+const fontFile = 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2';
+const face = (src) => `@font-face{font-family:'Geist Variable';font-weight:400 700;src:url(${src}) format('woff2')}\n`;
 const page = (head, body) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${head}<title>Markdown Task</title></head><body><div id="app"></div>${body}</body></html>`;
 
 mkdirSync('dist/app', { recursive: true });

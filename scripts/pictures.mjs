@@ -4,6 +4,8 @@ import { mkdirSync, readFileSync } from 'node:fs';
 
 mkdirSync('docs', { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+// A Tuesday, so the samples spread over the week.
+const NOW = new Date(2026, 11, 22, 10);
 const scale = { deviceScaleFactor: 2, locale: 'en-GB' };
 const large = new URL('../dist/Markdown Task Test.html', import.meta.url).href;
 const wait = (p, ms = 700) => p.waitForTimeout(ms);
@@ -12,7 +14,8 @@ const data = (png) => `data:image/png;base64,${png.toString('base64')}`;
 /** The large window with the samples, without the note that they are samples. */
 async function open(look, size = { width: 1180, height: 890 }) {
   const p = await (await b.newContext({ ...scale, viewport: size })).newPage();
-  await p.addInitScript((look) => { Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }); localStorage.setItem('markdown-task', JSON.stringify({ lang: 'en', look, setup: true, practised: true, tips: true, read: ['day', 'week', 'review', 'waiting', 'flows', 'project', 'trash', 'board', 'area'], offered: ['calendar', 'raycast', 'daily', 'login'], morning: false, keys: { 'go:project:Customer Portal': 'b', 'go:week': 'mod+shift+w' }, known: { done: 3, undo: 3, day: 3, new: 3, steps: 3, wait: 3, nest: 3, move: 3, prio: 3, commands: 3 } })); }, look);
+  await p.clock.install({ time: NOW });
+  await p.addInitScript((look) => { Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }); localStorage.setItem('markdown-task', JSON.stringify({ lang: 'en', look, setup: true, practised: true, tips: true, read: ['day', 'week', 'month', 'table', 'review', 'waiting', 'flows', 'project', 'trash', 'board', 'area'], offered: ['calendar', 'raycast', 'daily', 'login'], morning: false, keys: { 'go:project:Customer Portal': 'b', 'go:week': 'mod+shift+w' }, known: { done: 3, undo: 3, day: 3, new: 3, steps: 3, wait: 3, nest: 3, move: 3, prio: 3, commands: 3 } })); }, look);
   await p.goto(large); await p.getByText('Try it with samples').click(); await p.waitForSelector('.row');
   await p.addStyleTag({ content: '.demo,.coach{display:none!important}' }); await wait(p);
   if (await p.locator('.coach button').count()) { await p.evaluate(() => [...document.querySelectorAll('.coach button')].at(-1)?.click()); await wait(p); }
@@ -20,6 +23,7 @@ async function open(look, size = { width: 1180, height: 890 }) {
 }
 async function small(look) {
   const p = await (await b.newContext({ ...scale, viewport: { width: 520, height: 560 } })).newPage();
+  await p.clock.install({ time: NOW });
   await p.addInitScript((look) => {
     localStorage.setItem('markdown-task', JSON.stringify({ lang: 'en', look, quick: 'day', calendar: true }));
     const day = new Date().toLocaleDateString('sv');
@@ -57,16 +61,17 @@ for (const look of ['light', 'dark']) {
   await stage(`main-${look}`, look, 1280, 990, win(main, 50, 34, 1180));
   await stage(`small-${look}`, look, 620, 520, `<img class="p" src="${data(await small(look))}" width="520" style="left:50px;top:4px">`);
 }
-{
+for (const name of ['week', 'month', 'table']) {
   const p = await open('light');
-  await p.locator('nav button', { hasText: 'Week' }).click(); await wait(p, 900);
-  await stage('week', 'light', 1280, 990, win(await p.screenshot(), 50, 34, 1180));
+  await p.locator('nav button', { hasText: name[0].toUpperCase() + name.slice(1) }).click(); await wait(p, 900);
+  if (name === 'table') { await p.locator('.btn.details').click(); await p.getByRole('button', { name: 'Columns' }).click(); await p.locator('.pop label', { hasText: 'Steps' }).click(); await wait(p); }
+  await stage(name, 'light', 1280, 990, win(await p.screenshot(), 50, 34, 1180));
 }
 {
   const p = await open('light', { width: 1100, height: 760 });
   await p.keyboard.press('n'); await p.keyboard.type('Call Kim about the offer by Friday 2pm #cust !'); await wait(p);
   const top = await p.locator('.entry').first().boundingBox();
-  const clip = { x: top.x - 14, y: top.y - 14, width: top.width + 28, height: top.height + 28 };
+  const clip = { x: top.x - 8, y: top.y - 8, width: top.width + 16, height: top.height + 16 };
   await stage('entry', 'light', 620, 520, `<div class="w" style="left:30px;top:130px;width:560px;border-radius:18px"><img src="${data(await p.screenshot({ clip }))}" width="560"></div>`);
   await p.screenshot({ path: '/tmp/shots/entry-full.png' });
 }

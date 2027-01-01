@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { type Day, addDays, daysBetween, monday, toUtc } from '../core/dates';
+import { type Day, addDays, daysBetween, firstOfMonth, monday, monthDays, toUtc } from '../core/dates';
 import { describeRule } from '../core/recurrence';
 import { type QuickEntry, fromText, parseQuickEntry, tagOf, withDate } from '../core/quick-entry';
 import type { Lang, Texts } from './i18n';
@@ -7,21 +7,21 @@ import type { Lang, Texts } from './i18n';
 export type EntryResult = Omit<QuickEntry, 'chips'>;
 
 const plain = (s: string) => tagOf(s).replace(/-/g, '').toLowerCase();
-/** The first of the month `n` months away. */
-const month = (day: Day, n: number): Day => { const d = toUtc(`${day.slice(0, 7)}-01`); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
 const sameDayIn = (day: Day, n: number): Day => {
-  const first = month(day, n);
-  return addDays(first, Math.min(Number(day.slice(8)), daysBetween(first, month(first, 1))) - 1);
+  const first = firstOfMonth(day, n);
+  return addDays(first, Math.min(Number(day.slice(8)), daysBetween(first, firstOfMonth(first, 1))) - 1);
 };
 
 /** One sentence becomes a task. The help below shows what can be written, `/` opens a calendar. */
-export function Entry({ x, lang, today, projects, people, areas, color, draft, setDraft, notes, setNotes, submit, inputRef, small = false }: {
+export function Entry({ x, lang, today, projects, people, areas, color, draft, setDraft, notes, setNotes, submit, inputRef, small = false, clean = false }: {
   x: Texts; lang: Lang; today: Day; projects: string[]; people: string[]; areas: string[]; color: (p: string) => string; draft: string; setDraft: (s: string) => void;
   /** longer text that came along, kept beside the line */
   notes: string; setNotes: (s: string) => void;
   submit: (r: EntryResult) => void; inputRef: { current: HTMLInputElement | null }; 
   /** in the small window the help waits until something is typed */
   small?: boolean;
+  /** without the examples of what can be written; labels, people and the calendar still open */
+  clean?: boolean;
 }) {
   const [ignore, setIgnore] = useState<string[]>([]);
   const [force, setForce] = useState<string>();
@@ -74,16 +74,15 @@ export function Entry({ x, lang, today, projects, people, areas, color, draft, s
   };
   const missing = x.entryHelp.filter(([, , t]) => (t === '#' ? !entry.chips.some((c) => c.kind === 'project') : t === '!' ? !entry.priority : t === '@' ? !entry.waitingFor : t === '?' ? !entry.needsReview : /^(jeden|every)/.test(t!) ? !entry.recurrence : /^(um|at)/.test(t!) ? !entry.time && !entry.minutes : t === '/' ? !entry.due || !entry.scheduled : /^(bis|by)/.test(t!) ? !entry.due : !entry.scheduled));
 
-  const first = `${cursor.slice(0, 7)}-01`;
-  const start = monday(first);
-  const weeks = Math.ceil((daysBetween(start, month(first, 1))) / 7);
+  const first = firstOfMonth(cursor);
+  const grid = monthDays(cursor);
   const quick: [string, Day][] = [[x.today, today], [x.tomorrow, addDays(today, 1)], [x.nextMonday, addDays(monday(today), 7)]];
 
   return (
     <div class="entry" ref={box}>
       <label>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12" /></svg>
-        <input ref={inputRef} value={draft} aria-label={x.newTask} placeholder={small ? x.quickTask : x.newTask} autocomplete="off" spellcheck={false} aria-controls={slash ? 'calendar' : undefined} aria-activedescendant={slash ? `day-${cursor}` : undefined}
+        <input ref={inputRef} value={draft} aria-label={x.newTask} placeholder={small ? x.quickTask : clean ? x.newTaskShort : x.newTask} autocomplete="off" spellcheck={false} aria-controls={slash ? 'calendar' : undefined} aria-activedescendant={slash ? `day-${cursor}` : undefined}
           onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} onInput={(e) => setDraft(e.currentTarget.value)}
           onPaste={(e) => {
             const pasted = fromText(e.clipboardData?.getData('text/plain') ?? '');
@@ -102,7 +101,7 @@ export function Entry({ x, lang, today, projects, people, areas, color, draft, s
           {notes && <button aria-label={x.dropNotes} title={x.dropNotes} onClick={() => { setNotes(''); inputRef.current?.focus(); }}>{x.notesWith(notes.split('\n').length)} ✕</button>}
         </div>
       )}
-      {(small ? !!draft : focus) && (
+      {(small ? !!draft : focus) && (!clean || slash || (!!tag && !complete)) && (
         // Clicks in here must not take the focus out of the field.
         <div onMouseDown={(e) => e.preventDefault()}>
           {slash ? (
@@ -112,8 +111,8 @@ export function Entry({ x, lang, today, projects, people, areas, color, draft, s
                 <span class="calmonth"><button tabIndex={-1} aria-label={x.prevMonth} onClick={() => setCursor(sameDayIn(cursor, -1))}>‹</button><b>{fmt(first, { month: 'long', year: 'numeric' })}</b><button tabIndex={-1} aria-label={x.nextMonth} onClick={() => setCursor(sameDayIn(cursor, 1))}>›</button></span>
               </div>
               <div class="calgrid" role="grid">
-                {Array.from({ length: 7 }, (_, i) => <span key={i} class="wd" aria-hidden="true">{fmt(addDays(start, i), { weekday: 'short' }).slice(0, 2)}</span>)}
-                {Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i)).map((d) => (
+                {grid.slice(0, 7).map((d) => <span key={d} class="wd" aria-hidden="true">{fmt(d, { weekday: 'short' }).slice(0, 2)}</span>)}
+                {grid.map((d) => (
                   <button key={d} id={`day-${d}`} role="gridcell" tabIndex={-1} aria-selected={d === cursor} aria-label={fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                     class={`${d === today ? 'now ' : ''}${d.slice(0, 7) !== first.slice(0, 7) || d < today ? 'dim' : ''}`} onClick={() => pick(d)}>{Number(d.slice(8))}</button>
                 ))}

@@ -1,6 +1,6 @@
-Markdown Task contains the following software and the font Instrument Sans.
+Markdown Task contains the following software and the font Geist.
 
-@fontsource-variable/instrument-sans 5.3.1: OFL-1.1
+@fontsource-variable/geist 6.0.2: OFL-1.1
 @modelcontextprotocol/sdk 1.32.3: MIT
 @tauri-apps/api 2.13.0: Apache-2.0 OR MIT
 adler2 2.0.1: 0BSD OR MIT OR Apache-2.0
@@ -239,14 +239,14 @@ webview2-com 0.39.1, https://github.com/wravery/webview2-rs
 webview2-com-sys 0.39.1, https://github.com/wravery/webview2-rs
 
 ==============================================================================
-@fontsource-variable/instrument-sans 5.3.1
+@fontsource-variable/geist 6.0.2
 ==============================================================================
 
-Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) InstrumentSans-Italic[wdth,wght].ttf: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://openfontlicense.org
 
 
 -----------------------------------------------------------
@@ -262,7 +262,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded,
+fonts, including any derivative works, can be bundled, embedded, 
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The

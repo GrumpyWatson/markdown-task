@@ -1,7 +1,7 @@
 {
   "name": "markdown-task",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "check:brain": "node scripts/check-brain.mjs",
@@ -19,7 +19,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/geist": "^6.0.2",
     "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",

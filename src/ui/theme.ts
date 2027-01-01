@@ -17,23 +17,24 @@ export function readable(color: string, bg: string, min: number): string {
   return c;
 }
 export function accentVars(accent: string, dark: boolean): Record<string, string> {
-  const bg = dark ? '#191b1f' : '#ffffff';
+  const bg = dark ? '#09090b' : '#ffffff';
   const a = readable(accent, bg, 4.5);
-  const soft = mix(bg, a, dark ? 0.16 : 0.08);
-  return { '--accent': a, '--accent-ink': contrast(a, '#ffffff') >= 4.5 ? '#ffffff' : '#101216', '--sel': soft, '--tip': soft };
+  const soft = mix(bg, a, dark ? 0.1 : 0.06);
+  return { '--accent': a, '--accent-ink': contrast(a, '#ffffff') >= 4.5 ? '#ffffff' : '#18181b', '--sel': soft, '--tip': soft };
 }
-export const defaultAccent = (dark: boolean) => (dark ? '#8ab6ff' : '#2251dc');
+export const defaultAccent = (dark: boolean) => (dark ? '#fafafa' : '#18181b');
 export function projectColor(name: string | undefined, chosen: Record<string, string>, all: string[], dark: boolean) {
-  if (!name) return dark ? '#7e8691' : '#8d95a3';
+  if (!name) return dark ? '#71717a' : '#a1a1aa';
   const c = chosen[name] ?? PALETTE[Math.max(0, all.indexOf(name)) % PALETTE.length]!;
-  return readable(c, dark ? '#191b1f' : '#ffffff', 3);
+  return readable(c, dark ? '#18181b' : '#ffffff', 3);
 }
 export const rawProjectColor = (name: string, chosen: Record<string, string>, all: string[]) => chosen[name] ?? PALETTE[Math.max(0, all.indexOf(name)) % PALETTE.length]!;
 
 /** Sets the colours, the language and whether things may move, for the whole window. */
-export function applyLook(s: { accent?: string; lang: string; animations: boolean }, dark: boolean) {
+export function applyLook(s: { accent?: string; lang: string; animations: boolean; clean: boolean }, dark: boolean) {
   const el = document.documentElement;
   el.toggleAttribute('data-dark', dark);
+  el.toggleAttribute('data-clean', s.clean);
   el.lang = s.lang;
   motion.on = s.animations && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.toggleAttribute('data-still', !motion.on);

@@ -14,7 +14,7 @@ const parts = await Promise.all([
   build({ ...common, entryPoints: ['src/ui/app.tsx'], jsx: 'automatic', jsxImportSource: 'preact' }),
   build({ ...common, entryPoints: ['src/mcp/server.ts'], platform: 'node', format: 'esm' }),
 ]);
-const dirs = new Set(['node_modules/@fontsource-variable/instrument-sans']);
+const dirs = new Set(['node_modules/@fontsource-variable/geist']);
 for (const part of parts) for (const file of Object.keys(part.metafile.inputs)) {
   const m = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(file);
   if (m) dirs.add(m[1]);
@@ -46,7 +46,7 @@ for (const f of found) for (const t of f.texts) byText.set(t, [...(byText.get(t)
 const none = found.filter((f) => !f.texts.length);
 const line = '='.repeat(78);
 writeFileSync('THIRD-PARTY.txt', [
-  'Markdown Task contains the following software and the font Instrument Sans.', '',
+  'Markdown Task contains the following software and the font Geist.', '',
   ...found.map((f) => `${f.name} ${f.version}: ${f.license}`), '',
   ...(none.length ? ['These come without a licence file of their own; the licence is the one named above:', '', ...none.map((f) => `${f.name} ${f.version}${f.url ? `, ${f.url}` : ''}`), ''] : []),
   ...[...byText].flatMap(([t, names]) => [line, ...names, line, '', t, '']),

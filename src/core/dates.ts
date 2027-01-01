@@ -34,6 +34,16 @@ export const timestamp = (d: Date): string => {
 /** Monday of the week a day belongs to. */
 export const monday = (day: Day): Day => addDays(day, -((weekday(day) + 6) % 7));
 
+/** The first of the month `n` months away. */
+export const firstOfMonth = (day: Day, n = 0): Day => { const d = toUtc(`${day.slice(0, 7)}-01`); d.setUTCMonth(d.getUTCMonth() + n); return fromUtc(d); };
+
+/** Every day of the weeks a month touches, from Monday to Sunday. */
+export const monthDays = (day: Day): Day[] => {
+  const first = firstOfMonth(day);
+  const start = monday(first);
+  return Array.from({ length: Math.ceil(daysBetween(start, firstOfMonth(first, 1)) / 7) * 7 }, (_, i) => addDays(start, i));
+};
+
 /** Today plus the next three working days, as shown in the day strip. */
 export const stripDays = (today: Day): Day[] => {
   const out = [today];

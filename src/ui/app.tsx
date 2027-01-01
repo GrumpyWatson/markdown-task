@@ -1,9 +1,10 @@
 import { type JSX, type TargetedKeyboardEvent, render } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { type Day, addDays, daysBetween, localDay, monday, stripDays, toUtc, weekday, type Moment, moment } from '../core/dates';
+import { type Day, addDays, daysBetween, firstOfMonth, localDay, monday, monthDays, stripDays, toUtc, weekday, type Moment, moment } from '../core/dates';
 import { UnsafeEdit, stepLabel } from '../core/document';
 import { parseQuickEntry } from '../core/quick-entry';
-import { newFromEntry } from '../core/quick-entry';
+import { newFromEntry, withDate } from '../core/quick-entry';
+import { readColumns, readSort, sortTasks } from '../core/table';
 import { Entry, type EntryResult } from './entry';
 import { findLinks } from '../core/links';
 import { commonRules, describeRule, plainRule } from '../core/recurrence';
@@ -21,15 +22,17 @@ import { BadRule, type Bucket, type Task, bucketOf, compareTasks, isLate, isOpen
 import { DemoFolder, type Dir, DiskFolder, lastFolder, rememberFolder, sampleBrain, sampleFiles } from './folders';
 import { type Lang, texts, type Texts } from './i18n';
 import { Coach, type Cmd, type Command, Commands, KEYS, LESSON, cmdKey, mac } from './learn';
+import { Icon } from './icons';
 import { bump, burst, flyTo, unfold, useGlide } from './motion';
 import { openLink, app, native, on, type FolderInfo, type UpdateState } from './native';
 import { Program } from './program';
 import { Setup } from './setup';
 import { Quick } from './quick';
 import { AREAS, PURGE, restoreSettings, type Settings, hasSettings, loadMarks, loadSettings, saveMarks, saveSettings, shows } from './settings';
+import { ColumnPicker, TaskTable } from './table';
 import { applyLook, defaultAccent, projectColor, rawProjectColor } from './theme';
 
-type View = { kind: 'day'; day: Bucket } | { kind: 'waiting' } | { kind: 'review' } | { kind: 'week' } | { kind: 'flows' } | { kind: 'outside' } | { kind: 'board' } | { kind: 'trash'; done: boolean } | { kind: 'area'; name: string } | { kind: 'project'; name: string | undefined };
+type View = { kind: 'day'; day: Bucket } | { kind: 'waiting' } | { kind: 'review' } | { kind: 'week' } | { kind: 'month' } | { kind: 'table' } | { kind: 'flows' } | { kind: 'outside' } | { kind: 'board' } | { kind: 'trash'; done: boolean } | { kind: 'area'; name: string } | { kind: 'project'; name: string | undefined };
 type Held = { task: Task; step?: number };
 type Dialog =
   | { kind: 'conflict'; error: Conflict; force: () => void }
@@ -145,6 +148,9 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
   const [draft, setDraft] = useState('');
   const [notes, setNotes] = useState('');
   const [weekStart, setWeekStart] = useState(() => monday(weekday(store.today) % 6 === 0 ? addDays(store.today, 2) : store.today));
+  const [monthStart, setMonthStart] = useState(() => firstOfMonth(store.today));
+  /** the day of the month view that shows all of its tasks */
+  const [fullDay, setFullDay] = useState<Day>();
   const [lesson, setLesson] = useState<number | undefined>(store.folder instanceof DemoFolder && !settings.practised ? 0 : undefined);
   const [dragged, setDragged] = useState<string>();
   const byKey = useRef(false);
@@ -195,7 +201,7 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
     if (lesson !== undefined && LESSON[lesson] === c) setLesson(lesson + 1);
     const n = settings.known[c] ?? 0;
     if (n < 3) setSettings((s) => ({ ...s, known: { ...s.known, [c]: key ? 3 : n + 1 } }));
-    return !key && n < 3 && settings.keyTips && lesson === undefined ? cmdKey(settings.keys, c) || undefined : undefined;
+    return !key && n < 3 && settings.keyTips && !settings.clean && lesson === undefined ? cmdKey(settings.keys, c) || undefined : undefined;
   };
 
   // ---------- reading ----------
@@ -269,7 +275,7 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
   const setReminder = (t: Task, at: Moment | undefined) => act((f) => store.setReminder(t, at, f), at ? `${x.reminded}: ${remindText(at, settings.lang)}` : x.reminderGone);
   const agendaDay = view.kind === 'day' && view.day !== 'later' ? view.day : today;
   const events = useEvents(settings.calendar && view.kind === 'day' && view.day !== 'later', agendaDay, settings.calendarsOff);
-  const [offer, closeOffer] = useOffer(settings.tips && settings.setup && lesson === undefined && view.kind === 'day' && !(store.folder instanceof DemoFolder), today, settings);
+  const [offer, closeOffer] = useOffer(settings.tips && !settings.clean && settings.setup && lesson === undefined && view.kind === 'day' && !(store.folder instanceof DemoFolder), today, settings);
   const answered = (o: Offer) => { setSettings((s) => ({ ...s, offered: [...new Set([...s.offered, o])] })); closeOffer(); };
   const takeOffer = async (o: Offer) => {
     try {
@@ -369,10 +375,11 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
 
   const wanted = view.kind === 'day' && draft.trim() ? parseQuickEntry(draft.replace(/\s\/$/, ''), projects, today, [], people, settings.own).title.toLowerCase() : draft.trim().toLowerCase();
   const inView = (t: Task) => {
-    if (view.kind === 'week' || view.kind === 'flows' || view.kind === 'board') return false;
+    if (view.kind === 'week' || view.kind === 'month' || view.kind === 'flows' || view.kind === 'board') return false;
     if (view.kind === 'outside') return outside.includes(t);
     if (view.kind === 'trash') return t.status === (view.done ? 'done' : 'cancelled');
     const finishedToday = t.status === 'done' && t.completedDate === today;
+    if (view.kind === 'table') return settings.tableShow === 'done' ? t.status === 'done' : t.status !== 'cancelled' && (settings.tableShow === 'all' || isOpen(t) || finishedToday);
     if (view.kind === 'review') return t.needsReview && isOpen(t);
     if (view.kind === 'waiting') return t.status === 'waiting' && calm(t);
     if (view.kind === 'area') return t.areas.includes(view.name) && (isOpen(t) || finishedToday);
@@ -384,11 +391,21 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
   const searching = hits.length > 0;
   const weekCols = view.kind !== 'week' ? [] : Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((day) => ({ day, items: tasks.filter((t) => (t.status === 'open' || t.status === 'in-progress') && calm(t) && plannedDay(t) === day) })).filter((c, i) => i < 5 || c.items.length || c.day === today);
   const boardCols = view.kind !== 'board' ? [] : (['open', 'in-progress', 'waiting', 'done'] as const).map((status) => ({ status, items: tasks.filter((t) => t.status === status && calm(t) && (status !== 'done' || (!!t.completedDate && daysBetween(t.completedDate, today) < 7))) }));
-  const columns = view.kind === 'week' || view.kind === 'board';
-  const list = searching ? hits : view.kind === 'board' ? boardCols.flatMap((c) => c.items) : view.kind === 'week' ? weekCols.flatMap((c) => c.items) : view.kind === 'trash' ? tasks.filter(inView).sort((a, b) => (b.completedDate ?? '').localeCompare(a.completedDate ?? '') || b.file.localeCompare(a.file)).slice(0, 300) : tasks.filter(inView);
+  // Finished tasks stand on the day they were ticked off, so the past of a month is not empty.
+  const monthCells = view.kind !== 'month' ? [] : monthDays(monthStart).map((day) => {
+    const items = [...tasks.filter((t) => (t.status === 'open' || t.status === 'in-progress') && calm(t) && plannedDay(t) === day), ...tasks.filter((t) => t.status === 'done' && t.completedDate === day)];
+    const all = items.length <= 3 || fullDay === day;
+    return { day, items: all ? items : items.slice(0, 2), more: all ? 0 : items.length - 2, folds: all && items.length > 3 };
+  });
+  const columns = view.kind === 'week' || view.kind === 'month' || view.kind === 'board';
+  const tableColumns = readColumns(settings.table);
+  const list = searching ? hits : view.kind === 'board' ? boardCols.flatMap((c) => c.items) : view.kind === 'week' ? weekCols.flatMap((c) => c.items) : view.kind === 'month' ? monthCells.flatMap((c) => c.items) : view.kind === 'table' ? sortTasks(tasks.filter(inView), readSort(settings.tableSort), settings.lang) : view.kind === 'trash' ? tasks.filter(inView).sort((a, b) => (b.completedDate ?? '').localeCompare(a.completedDate ?? '') || b.file.localeCompare(a.file)).slice(0, 300) : tasks.filter(inView);
   // While someone is typing in the panel it must not switch to another task.
   const sel = (panelBusy.current ? tasks.find((t) => t.file === selected) : undefined) ?? list.find((t) => t.file === selected) ?? list[0];
   useEffect(() => { if (sel && sel.file !== selected) setSelected(sel.file); }, [sel?.file]);
+
+  /** Rows with steps and an order of their own; the calendar views and the table have neither. */
+  const rows = searching || (!columns && view.kind !== 'table');
 
   // ---------- writing ----------
   const act = useCallback(async <T,>(job: (force: boolean) => Promise<T>, message: string | (() => string), forced = false, key?: string): Promise<T | undefined> => {
@@ -549,7 +566,7 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
     if (at !== from) void act(() => store.reorder(list, h.task, at), x.moved, false, used('move'));
   };
   const moveBy = (d: number) => {
-    if (!sel || searching || columns || view.kind === 'trash') return;
+    if (!sel || searching || !rows || view.kind === 'trash') return;
     const at = list.indexOf(sel) + d;
     if (at >= 0 && at < list.length) { setSelected(sel.file); void act(() => store.reorder(list, sel, at), x.moved, false, used('move')); }
   };
@@ -581,16 +598,17 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
     if (e.altKey) { if (k === 'arrowup' || k === 'arrowdown') { stop(); moveBy(k === 'arrowup' ? -1 : 1); } return; }
     const i = sel ? list.indexOf(sel) : -1;
     if (k === 'escape') setToast(undefined);
+    else if (view.kind === 'month' && !searching && (k === 'pageup' || k === 'pagedown')) { stop(); setMonthStart(firstOfMonth(monthStart, k === 'pageup' ? -1 : 1)); }
     else if (k === 'arrowdown' || k === 'arrowup') {
       stop();
       const t = list[Math.max(0, Math.min(list.length - 1, i + (k === 'arrowdown' ? 1 : -1)))];
       if (t) { setSelected(t.file); document.getElementById(`t-${t.file}`)?.scrollIntoView({ block: 'nearest' }); (document.activeElement as HTMLElement | null)?.blur(); }
     } else if (!sel || e.repeat) return;
     else if (view.kind === 'review' && /^[1-4]$/.test(k)) { stop(); decide(sel, Number(k) - 1); }
-    else if (k === 'enter' && columns && !(e.target instanceof HTMLButtonElement && !e.target.dataset.file)) { stop(); show(sel); }
-    else if (k === 'arrowright' && !columns) { stop(); used('steps'); setSelected(sel.file); setOpened(sel.file); setTimeout(() => (document.getElementById(`t-${sel.file}`)?.querySelector('.steps input') as HTMLElement | null)?.focus(), 30); }
+    else if (k === 'enter' && !rows && !(e.target instanceof HTMLElement && e.target.closest('button:not([data-file]),summary'))) { stop(); openTask(sel); }
+    else if (k === 'arrowright' && rows) { stop(); used('steps'); setSelected(sel.file); setOpened(sel.file); setTimeout(() => (document.getElementById(`t-${sel.file}`)?.querySelector('.steps input') as HTMLElement | null)?.focus(), 30); }
     else if (k === 'arrowleft') { stop(); setOpened(undefined); }
-    else if (/^[1-7]$/.test(k) && view.kind !== 'review') { stop(); if (view.kind === 'board') { const c = boardCols[Number(k) - 1]; if (c) toColumn(sel, c.status); return; } const d = view.kind === 'week' ? weekCols[Number(k) - 1]?.day : days[Number(k) - 1]; if (d) void toDay(sel, d); }
+    else if (/^[1-7]$/.test(k) && view.kind !== 'review' && view.kind !== 'month') { stop(); if (view.kind === 'board') { const c = boardCols[Number(k) - 1]; if (c) toColumn(sel, c.status); return; } const d = view.kind === 'week' ? weekCols[Number(k) - 1]?.day : days[Number(k) - 1]; if (d) void toDay(sel, d); }
   };
   useEffect(() => { const f = (e: KeyboardEvent) => keys.current(e); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
 
@@ -600,11 +618,14 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
   const review = tasks.filter((t) => t.needsReview && isOpen(t));
   const declined = useMemo(() => new Set(settings.declined), [settings.declined]);
   const tips = settings.scope !== 'simple' && settings.tips ? suggest(tasks, today, declined, { flows: has.flows ? flows : [], activeProjects: around.activeProjects }).filter((s) => s.rule !== 'follow-up') : [];
-  const viewKey = searching ? 'search' : JSON.stringify(view) + (view.kind === 'week' ? weekStart : '');
+  const viewKey = searching ? 'search' : JSON.stringify(view) + (view.kind === 'week' ? weekStart : view.kind === 'month' ? monthStart : '');
   const glide = useGlide(viewKey);
   const tipText = (s: Suggestion): string[] => s.rule === 'overdue' ? x.tip.overdue(s.task.title, fmt(s.task.due!)) : s.rule === 'follow-up' ? x.tip['follow-up'](s.task.title, s.days) : s.rule === 'postponed' ? x.tip.postponed(s.task.title, s.times)
     : s.rule === 'flow' ? x.tip.flow(s.task.title, s.flow.name) : s.rule === 'full-day' ? x.tip['full-day'](bucketName(s.day), s.count, s.task.title, fmt(s.to, { weekday: 'long' })) : x.tip['no-next-step'](s.project);
-  const show = (t: Task) => { setView(t.status === 'waiting' ? { kind: 'waiting' } : { kind: 'day', day: bucketOf(t, today) }); setDraft(''); setSelected(t.file); };
+  const show = (t: Task) => { setView(t.status === 'done' && t.completedDate !== today ? { kind: 'trash', done: true } : t.status === 'waiting' ? { kind: 'waiting' } : { kind: 'day', day: bucketOf(t, today) }); setDraft(''); setSelected(t.file); };
+  /** The table has the details beside it, the other views go to the list of the task. */
+  const openTask = (t: Task) => { if (view.kind === 'table') { setSelected(t.file); setSettings((o) => ({ ...o, tableDetails: true })); } else show(t); };
+  const addOn = (d: Day) => { setDraft(`${withDate('', parseQuickEntry('', projects, today), 'scheduled', d, settings.lang)} `); setTimeout(() => input.current?.focus(), 0); };
   const runTip = (s: Suggestion) => {
     if (s.rule === 'overdue') void toDay(s.task, today);
     else if (s.rule === 'follow-up') { void copyFollowUp(s.task); decline(s); }
@@ -616,29 +637,29 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
   const decline = (s: Suggestion) => setSettings((o) => ({ ...o, declined: [...o.declined.slice(-400), s.id] }));
   const toReminder = (t: Task) => { setSelected(t.file); setTimeout(() => document.querySelector<HTMLElement>('#remind input, #remind button')?.focus(), 30); };
   const newFlow = (start = { name: '', summary: '', steps: [] as string[] }, flow?: Flow) => setDialog({ kind: 'flow', flow, start });
-  const above = sel && list.indexOf(sel) > 0 && !columns && view.kind !== 'review' ? list[list.indexOf(sel) - 1] : undefined;
+  const above = sel && list.indexOf(sel) > 0 && rows && view.kind !== 'review' ? list[list.indexOf(sel) - 1] : undefined;
   const commands: Command[] = [
     { id: 'new', name: x.cmd.new, run: () => { if (view.kind === 'flows') { go({ kind: 'day', day: today }); setTimeout(() => input.current?.focus(), 30); } else input.current?.focus(); } },
-    { id: 'done', name: x.cmd.done, off: !sel, run: () => sel && void toggle(sel) }, { name: x.cmd.steps, key: '→', off: !sel || columns, run: () => sel && setOpened(sel.file) },
+    { id: 'done', name: x.cmd.done, off: !sel, run: () => sel && void toggle(sel) }, { name: x.cmd.steps, key: '→', off: !sel || !rows, run: () => sel && setOpened(sel.file) },
     ...days.map((d, i) => ({ name: x.cmd.to + bucketName(d), key: String(i + 1), off: !sel || view.kind === 'review' || columns, run: () => { if (sel) void toDay(sel, d); } })),
     { id: 'wait', name: x.cmd.wait, off: !sel, run: () => { if (sel && sel.status !== 'waiting') void wait(sel); else who.current?.focus(); } }, { id: 'nest', name: x.cmd.nest, off: !above, run: () => sel && above && nest(sel, above) },
-    { name: x.cmd.up, key: mac ? '⌥↑' : 'Alt ↑', off: !sel || columns, run: () => moveBy(-1) }, { name: x.cmd.down, key: mac ? '⌥↓' : 'Alt ↓', off: !sel || columns, run: () => moveBy(1) },
+    { name: x.cmd.up, key: mac ? '⌥↑' : 'Alt ↑', off: !sel || !rows, run: () => moveBy(-1) }, { name: x.cmd.down, key: mac ? '⌥↓' : 'Alt ↓', off: !sel || !rows, run: () => moveBy(1) },
     { id: 'prio', name: x.cmd.prio, off: !sel, run: () => sel && void cyclePrio(sel) }, { id: 'progress', name: x.cmd.progress, off: !sel, run: () => sel && toColumn(sel, sel.status === 'in-progress' ? 'open' : 'in-progress') },
     { id: 'remind', name: x.cmd.remind, off: !sel || !isOpen(sel), run: () => sel && toReminder(sel) },
     { id: 'discard', name: x.cmd.discard, off: !sel || !isOpen(sel), run: () => { if (sel) void act((f) => store.discard(sel, f), x.discarded); } },
     { name: x.cmd.undo, key: KEYS.undo, run: () => void undo() },
     { id: 'go:day', name: x.cmd.go + x.today, run: () => go({ kind: 'day', day: today }) },
-    ...([['review', x.review, has.review], ['waiting', x.waiting, has.waiting], ['week', x.week, has.week], ['board', x.board, has.board], ['flows', x.flows, has.flows], ['outside', x.outsideView, !!label]] as const).filter(([, , on]) => on).map(([kind, name]) => ({ id: `go:${kind}`, name: x.cmd.go + name, run: () => go({ kind }) })),
+    ...([['review', x.review, has.review], ['waiting', x.waiting, has.waiting], ['week', x.week, has.week], ['month', x.month, has.month], ['board', x.board, has.board], ['table', x.table, has.table], ['flows', x.flows, has.flows], ['outside', x.outsideView, !!label]] as const).filter(([, , on]) => on).map(([kind, name]) => ({ id: `go:${kind}`, name: x.cmd.go + name, run: () => go({ kind }) })),
     ...settings.own.map((name) => ({ id: `go:area:${name}`, name: x.cmd.go + name, run: () => go({ kind: 'area', name }) })),
     ...projects.map((name) => ({ id: `go:project:${name}`, name: x.cmd.go + name, run: () => go({ kind: 'project', name }) })),
     { id: 'go:trash', name: x.cmd.go + x.trash, run: () => go({ kind: 'trash', done: false }) }, { id: 'go:finished', name: x.cmd.go + x.finished, run: () => go({ kind: 'trash', done: true }) }, { id: 'flow', name: x.newFlow, off: !has.flows, run: () => { go({ kind: 'flows' }); newFlow(); } },
     { id: 'recap', name: x.recap, run: () => setDialog({ kind: 'recap' }) }, { id: 'left', name: x.leftOver, off: !left.length, run: () => setDialog({ kind: 'left' }) },
-    { id: 'look', name: x.cmd.look, run: () => setSettings((s) => ({ ...s, look: dark ? 'light' : 'dark' })) }, { id: 'commands', name: x.allCommands, run: showCommands },
+    { id: 'look', name: x.cmd.look, run: () => setSettings((s) => ({ ...s, look: dark ? 'light' : 'dark' })) }, { id: 'clean', name: x.cmd.clean, run: () => setSettings((s) => ({ ...s, clean: !s.clean })) }, { id: 'commands', name: x.allCommands, run: showCommands },
     { name: x.practice, run: practise }, { id: 'settings', name: x.settings, run: () => setDialog({ kind: 'settings' }) }, { name: x.checkUpdate, off: !native, run: () => { setDialog({ kind: 'settings', open: 'care' }); void checkUpdate(); } },
   ];
   const key = (id: string) => keyText(keyFor(settings.keys, id));
-  const title = searching ? x.search : view.kind === 'day' ? bucketName(view.day) : view.kind === 'project' ? view.name ?? x.noProject : view.kind === 'outside' ? x.outsideView : view.kind === 'area' ? view.name : x[view.kind];
-  const sub = searching ? String(hits.length) : view.kind === 'day' ? (view.day === 'later' ? '' : fmt(view.day, { weekday: 'long', day: 'numeric', month: 'long' })) : view.kind === 'waiting' ? x.promised : view.kind === 'review' ? x.reviewSub : view.kind === 'flows' ? x.flowsSub : view.kind === 'outside' ? x.outsideSub : view.kind === 'board' ? x.boardSub : view.kind === 'trash' ? '' : view.kind === 'week' ? '' : x.allOpen;
+  const title = searching ? x.search : view.kind === 'day' ? bucketName(view.day) : view.kind === 'project' ? view.name ?? x.noProject : view.kind === 'outside' ? x.outsideView : view.kind === 'area' ? view.name : view.kind === 'month' ? fmt(monthStart, { month: 'long', year: 'numeric' }) : x[view.kind];
+  const sub = searching ? String(hits.length) : settings.clean && view.kind !== 'day' ? '' : view.kind === 'day' ? (view.day === 'later' ? '' : fmt(view.day, { weekday: 'long', day: 'numeric', month: 'long' })) : view.kind === 'waiting' ? x.promised : view.kind === 'review' ? x.reviewSub : view.kind === 'flows' ? x.flowsSub : view.kind === 'outside' ? x.outsideSub : view.kind === 'board' ? x.boardSub : view.kind === 'trash' ? '' : view.kind === 'week' ? '' : x.allOpen;
   const when = (t: Task) => {
     if (!isOpen(t)) return view.kind === 'trash' && t.completedDate ? fmt(t.completedDate) : '';
     if (t.status === 'waiting') { const n = t.waitingSince ? daysBetween(t.waitingSince, today) : 0; return n <= 0 ? x.sinceToday : x.since + n + (n === 1 ? x.oneDay : x.days); }
@@ -691,7 +712,7 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
           </button>
         </div>
         {view.kind === 'review' && (
-          <div class="ask">{t.notes && <p>{t.notes}</p>}<div>{x.decide.map((n, k) => <button key={n} class="btn two-line" onClick={single(() => decide(t, k))}>{n}<small>{x.decideWhat[k]}</small></button>)}</div></div>
+          <div class="ask">{t.notes && <p>{t.notes}</p>}<div>{x.decide.map((n, k) => <button key={n} class="btn two-line" onClick={single(() => decide(t, k))}>{n}{!settings.clean && <small>{x.decideWhat[k]}</small>}</button>)}</div></div>
         )}
         {isOpened && view.kind !== 'review' && (
           <div ref={unfold} class={`steps${over === `s-${t.file}` ? ' over' : ''}`} {...zone(`s-${t.file}`, (h) => {
@@ -748,14 +769,16 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
     <div class="app">
       <nav aria-label={x.views}>
         {store.folder instanceof DemoFolder && <p class="demo">{x.demoFolder}<button onClick={back ?? leave}>{back ? x.backToFolder : x.pick}</button></p>}
-        <button data-nav="today" aria-pressed={view.kind === 'day'} class={over === 'today' ? 'over' : ''} onClick={() => go({ kind: 'day', day: today })} {...zone('today', dropDay(today))}>{x.today}<span class="n">{open.filter((t) => bucketOf(t, today) === today).length || ''}</span></button>
-        {has.review && <button aria-pressed={view.kind === 'review'} onClick={() => go({ kind: 'review' })}>{x.review}<span class="n">{review.length || ''}</span></button>}
-        {has.waiting && <button data-nav="waiting" aria-pressed={view.kind === 'waiting'} class={over === 'waiting' ? 'over' : ''} onClick={() => go({ kind: 'waiting' })} {...zone('waiting', dropWaiting)}>{x.waiting}<span class="n">{waiting.length || ''}</span></button>}
-        {has.week && <button aria-pressed={view.kind === 'week'} onClick={() => go({ kind: 'week' })}>{x.week}</button>}
-        {has.board && <button aria-pressed={view.kind === 'board'} onClick={() => go({ kind: 'board' })}>{x.board}</button>}
-        {has.flows && <button aria-pressed={view.kind === 'flows'} onClick={() => go({ kind: 'flows' })}>{x.flows}</button>}
-        {settings.own.map((a) => <button key={`own-${a}`} aria-pressed={view.kind === 'area' && view.name === a} class={over === `a-${a}` ? 'over' : ''} onClick={() => go({ kind: 'area', name: a })} {...zone(`a-${a}`, dropArea(a))}>{a}<span class="n">{tasks.filter((t) => isOpen(t) && t.areas.includes(a)).length || ''}</span></button>)}
-        <button class="addarea" onClick={() => setDialog({ kind: 'area' })}>+ {x.newArea}</button>
+        <button data-nav="today" aria-pressed={view.kind === 'day'} class={over === 'today' ? 'over' : ''} onClick={() => go({ kind: 'day', day: today })} {...zone('today', dropDay(today))}><Icon name="today" />{x.today}<span class="n">{open.filter((t) => bucketOf(t, today) === today).length || ''}</span></button>
+        {has.review && <button aria-pressed={view.kind === 'review'} onClick={() => go({ kind: 'review' })}><Icon name="review" />{x.review}<span class="n">{review.length || ''}</span></button>}
+        {has.waiting && <button data-nav="waiting" aria-pressed={view.kind === 'waiting'} class={over === 'waiting' ? 'over' : ''} onClick={() => go({ kind: 'waiting' })} {...zone('waiting', dropWaiting)}><Icon name="waiting" />{x.waiting}<span class="n">{waiting.length || ''}</span></button>}
+        {has.week && <button aria-pressed={view.kind === 'week'} onClick={() => go({ kind: 'week' })}><Icon name="week" />{x.week}</button>}
+        {has.month && <button aria-pressed={view.kind === 'month'} onClick={() => go({ kind: 'month' })}><Icon name="month" />{x.month}</button>}
+        {has.board && <button aria-pressed={view.kind === 'board'} onClick={() => go({ kind: 'board' })}><Icon name="board" />{x.board}</button>}
+        {has.table && <button aria-pressed={view.kind === 'table'} onClick={() => go({ kind: 'table' })}><Icon name="table" />{x.table}</button>}
+        {has.flows && <button aria-pressed={view.kind === 'flows'} onClick={() => go({ kind: 'flows' })}><Icon name="flows" />{x.flows}</button>}
+        {settings.own.map((a) => <button key={`own-${a}`} aria-pressed={view.kind === 'area' && view.name === a} class={over === `a-${a}` ? 'over' : ''} onClick={() => go({ kind: 'area', name: a })} {...zone(`a-${a}`, dropArea(a))}><Icon name="area" />{a}<span class="n">{tasks.filter((t) => isOpen(t) && t.areas.includes(a)).length || ''}</span></button>)}
+        <button class="addarea" onClick={() => setDialog({ kind: 'area' })}><Icon name="plus" />{x.newArea}</button>
         {has.projects && <><h2>{x.projects}</h2>
         {[...shownProjects, ...(tasks.some((t) => !t.project && isOpen(t)) ? [undefined] : [])].map((p) => (
           <button key={p ?? ''} aria-pressed={view.kind === 'project' && view.name === p} class={over === `p-${p}` ? 'over' : ''} onClick={() => go({ kind: 'project', name: p })} {...zone(`p-${p}`, dropProject(p))}><span class="dot" style={{ background: color(p) }} />{p ?? x.noProject}</button>
@@ -764,21 +787,27 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
         <div class="foot">
           {offline && <p class="late" role="alert">{x.readFail}</p>}
           {update.kind === 'newer' && <button class="new" onClick={() => app.openReleases()}>{x.newVersion(update.version)}</button>}
-          {(outside.length > 0 || view.kind === 'outside') && <button aria-pressed={view.kind === 'outside'} onClick={() => go({ kind: 'outside' })}>{x.outsideView}<span class="n">{outside.length || ''}</span></button>}
+          {(outside.length > 0 || view.kind === 'outside') && <button aria-pressed={view.kind === 'outside'} onClick={() => go({ kind: 'outside' })}><Icon name="outside" />{x.outsideView}<span class="n">{outside.length || ''}</span></button>}
           {store.problems.length > 0 && <button class="warn" onClick={() => setDialog({ kind: 'problems' })}>{x.problems(store.problems.length)}</button>}
           {!has.waiting && waiting.length > 0 && <button onClick={() => go({ kind: 'waiting' })}>{x.hiddenIn(waiting.length, x.waiting)}</button>}
-          <button aria-pressed={view.kind === 'trash'} onClick={() => go({ kind: 'trash', done: false })}>{x.trash}</button>
-          <button onClick={showCommands}>{x.allCommands}{key('commands') && <kbd class="key" style={{ marginLeft: 'auto' }}>{key('commands')}</kbd>}</button>
-          <button onClick={() => setDialog({ kind: 'settings' })}>{x.settings}</button>
+          <button aria-pressed={view.kind === 'trash'} onClick={() => go({ kind: 'trash', done: false })}><Icon name="trash" />{x.trash}</button>
+          <button onClick={showCommands}><Icon name="commands" />{x.allCommands}{key('commands') && <kbd class="key" style={{ marginLeft: 'auto' }}>{key('commands')}</kbd>}</button>
+          <button onClick={() => setDialog({ kind: 'settings' })}><Icon name="settings" />{x.settings}</button>
         </div>
       </nav>
 
       <main>
         <header><h1 key={title}>{title}</h1>{view.kind === 'week' && !searching ? (
           <span class="weeknav"><button class="btn" aria-label={x.prevWeek} onClick={() => setWeekStart(addDays(weekStart, -7))}>‹</button><button class="btn" onClick={() => setWeekStart(monday(today))}>{x.thisWeek}</button><button class="btn" aria-label={x.nextWeek} onClick={() => setWeekStart(addDays(weekStart, 7))}>›</button><button class="btn" onClick={() => setDialog({ kind: 'recap' })}>{x.recap}</button></span>
+        ) : view.kind === 'month' && !searching ? (
+          <span class="weeknav"><button class="btn" aria-label={x.prevMonth} onClick={() => setMonthStart(firstOfMonth(monthStart, -1))}>‹</button><button class="btn" onClick={() => setMonthStart(firstOfMonth(today))}>{x.thisMonth}</button><button class="btn" aria-label={x.nextMonth} onClick={() => setMonthStart(firstOfMonth(monthStart, 1))}>›</button></span>
+        ) : view.kind === 'table' && !searching ? (
+          <span class="weeknav"><span class="muted count">{x.recapCount(list.length)}</span><span class="seg">{(['open', 'done', 'all'] as const).map((k) => <button key={k} aria-pressed={settings.tableShow === k} onClick={() => setSettings((o) => ({ ...o, tableShow: k }))}>{x.tableShow[k]}</button>)}</span>
+            <ColumnPicker x={x} columns={tableColumns} change={(table) => setSettings((o) => ({ ...o, table }))} reset={() => setSettings((o) => ({ ...o, table: [], tableWidths: {} }))} />
+            <button class="btn details" aria-pressed={settings.tableDetails} onClick={() => setSettings((o) => ({ ...o, tableDetails: !o.tableDetails }))}><Icon name="details" />{x.detailsButton}</button></span>
         ) : view.kind === 'trash' ? <span class="seg">{[false, true].map((d) => <button key={String(d)} aria-pressed={view.done === d} onClick={() => setView({ kind: 'trash', done: d })}>{d ? x.finished : x.deleted}</button>)}</span>
           : view.kind === 'flows' ? <button class="btn main" onClick={() => newFlow()}>{x.newFlow}</button> : view.kind === 'outside' && outside.length > 0 ? <button class="btn" onClick={markSeen}>{x.allSeen}</button> : view.kind === 'day' && view.day === today && !searching && left.length > 0 && lesson === undefined ? <span class="muted"><button class="link" onClick={() => setDialog({ kind: 'left' })}>{x.leftOverN(left.length)}</button> · {sub}</span> : <span class="muted">{sub}</span>}</header>
-        {!searching && x.about[view.kind] && (settings.read.includes(view.kind)
+        {!searching && !settings.clean && x.about[view.kind] && (settings.read.includes(view.kind)
           ? <button class="link what" onClick={() => setSettings((o) => ({ ...o, read: o.read.filter((v) => v !== view.kind) }))}>{x.whatIs}</button>
           : <div class="about" key={view.kind}><p>{x.about[view.kind]}</p><button class="btn" onClick={() => setSettings((o) => ({ ...o, read: [...o.read, view.kind] }))}>{x.gotIt}</button></div>)}
         <Ringing x={x} lang={settings.lang} tasks={ringing} done={(t) => void toggle(t)} remind={(t, at) => void setReminder(t, at)} />
@@ -798,8 +827,29 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
           </div>
         )}
         {view.kind === 'day' && view.day !== 'later' && !searching && lesson === undefined && <Agenda key={agendaDay} x={x} lang={settings.lang} events={events} day={agendaDay} today={today} settings={() => setDialog({ kind: 'settings', open: 'remind' })} />}
-        {view.kind !== 'flows' && <Entry x={x} lang={settings.lang} today={today} projects={projects} people={people} areas={settings.own} color={color} draft={draft} setDraft={setDraft} notes={notes} setNotes={setNotes} submit={(r) => void add(r)} inputRef={input} />}
-        {columns && !searching && (
+        {view.kind !== 'flows' && <Entry x={x} lang={settings.lang} today={today} projects={projects} people={people} areas={settings.own} color={color} draft={draft} setDraft={setDraft} notes={notes} setNotes={setNotes} submit={(r) => void add(r)} inputRef={input} clean={settings.clean} />}
+        {view.kind === 'month' && !searching && (
+          <div class="month" ref={glide}>
+            {monthCells.slice(0, 7).map((c) => <span key={`h-${c.day}`} class="wd" aria-hidden="true">{fmt(c.day, { weekday: 'short' })}</span>)}
+            {monthCells.map((c) => (
+              <section key={c.day} data-day={c.day} aria-label={fmt(c.day, { weekday: 'long', day: 'numeric', month: 'long' })} class={`mday${over === `m-${c.day}` ? ' over' : ''}${c.day === today ? ' now' : ''}${c.day.slice(0, 7) !== monthStart.slice(0, 7) ? ' dim' : ''}`} {...zone(`m-${c.day}`, dropDay(c.day))}>
+                {c.day < today ? <span class="num">{Number(c.day.slice(8))}</span> : <button class="num" aria-label={x.addOn + fmt(c.day)} title={x.addOn + fmt(c.day)} onClick={() => addOn(c.day)}>{Number(c.day.slice(8))}</button>}
+                {c.items.map((t) => (
+                  <button key={t.file} data-file={t.file} title={t.title} class={`mtask${sel === t ? ' sel' : ''}${dragged === t.file ? ' held' : ''}${isOpen(t) ? '' : ' is-done'}`} aria-current={sel === t} {...(isOpen(t) ? drag({ task: t }) : {})} onClick={() => setSelected(t.file)} onDblClick={() => show(t)}>
+                    <span class="dot s" style={{ background: color(t.project) }} /><span class="name">{t.priority === 'high' && <b class="late" aria-label={x.high}>! </b>}{t.title}</span>
+                  </button>
+                ))}
+                {(c.more > 0 || c.folds) && <button class="more" onClick={() => setFullDay(c.folds ? undefined : c.day)}>{c.folds ? x.fewerTasks : x.moreTasks(c.more)}</button>}
+              </section>
+            ))}
+          </div>
+        )}
+        {view.kind === 'table' && !searching && (
+          <TaskTable x={x} lang={settings.lang} today={today} tasks={list} sel={sel} dragged={dragged} color={color} drag={(t) => drag({ task: t })} choose={(t) => setSelected(t.file)} open={openTask}
+            check={(t) => <button class={`check s${isOpen(t) ? '' : ' on'}`} aria-label={(isOpen(t) ? x.finish : x.reopen) + t.title} onClick={(e) => { e.stopPropagation(); setSelected(t.file); void toggle(t); }} onDblClick={(e) => e.stopPropagation()}><i><Tick /></i></button>}
+            columns={tableColumns} setColumns={(c) => setSettings((o) => ({ ...o, table: c }))} sort={settings.tableSort} setSort={(tableSort) => setSettings((o) => ({ ...o, tableSort }))} widths={settings.tableWidths} setWidths={(tableWidths) => setSettings((o) => ({ ...o, tableWidths }))} />
+        )}
+        {columns && view.kind !== 'month' && !searching && (
           <div class="week" ref={glide}>
             {view.kind === 'week' && weekCols.map((c) => (
               <section key={c.day} data-day={c.day} class={`wcol${over === `w-${c.day}` ? ' over' : ''}${c.day < today ? ' past' : ''}`} {...zone(`w-${c.day}`, dropDay(c.day))}>
@@ -826,7 +876,7 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
             {hiddenFlows > 0 && <button class="link" style={{ gridColumn: '1 / -1', justifySelf: 'start' }} onClick={() => setSettings((o) => ({ ...o, hiddenFlows: [] }))}>{x.showFlows(hiddenFlows)}</button>}
           </div>
         )}
-        {(searching || (!columns && view.kind !== 'flows')) && <div class="list" ref={glide} {...zone('list', dropAt(list.length))}>
+        {(searching || (rows && view.kind !== 'flows')) && <div class="list" ref={glide} {...zone('list', dropAt(list.length))}>
           {view.kind === 'trash' && !view.done && !searching && canPurge && (
             <div class="purgebar">{deleted.length > 0 && <button class="btn danger" onClick={() => setDialog({ kind: 'purge', files: deleted })}>{x.purgeAll}</button>}
               <label>{x.purgeAuto}<select class="f" value={purgeDays} onChange={(e) => { const days = Number(e.currentTarget.value); const files = days ? store.expired(addDays(today, -days)) : []; if (files.length) { e.currentTarget.value = String(purgeDays); setDialog({ kind: 'purge', files, days }); } else setSettings({ ...settings, purgeDays: days, purgeFor: folderId }); }}>{PURGE.map((n) => <option key={n} value={n}>{x.purgeAfter(n)}</option>)}</select></label></div>
@@ -838,19 +888,19 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
           {view.kind === 'day' && view.day === today && list.length > 0 && list.every((t) => t.status === 'done') && (
             <div class="finished" role="status"><svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 30l11 11 21-25" /></svg><b>{x.allDone}</b></div>
           )}
-          {!list.length && !(view.kind === 'trash' && !view.done && store.goneFlows.length > 0) && <p class="muted" style={{ margin: '18px 4px' }}>{view.kind === 'trash' ? x.emptyTrash : view.kind === 'outside' ? x.emptyOutside : view.kind === 'review' ? x.emptyReview : view.kind === 'area' ? x.emptyArea : view.kind === 'waiting' ? x.emptyWaiting : view.kind === 'project' ? x.emptyProject : x.emptyDay}</p>}
+          {!list.length && !(view.kind === 'trash' && !view.done && store.goneFlows.length > 0) && <p class="muted" style={{ margin: '18px 4px' }}>{view.kind === 'trash' || settings.clean ? x.emptyTrash : view.kind === 'outside' ? x.emptyOutside : view.kind === 'review' ? x.emptyReview : view.kind === 'area' ? x.emptyArea : view.kind === 'waiting' ? x.emptyWaiting : view.kind === 'project' ? x.emptyProject : x.emptyDay}</p>}
           {!tasks.length && !store.problems.length && !(store.folder instanceof DemoFolder) && (
             <button class="btn" onClick={async () => { for (const [n, t] of Object.entries(sampleFiles(today, settings.lang))) await store.folder.create(n, t); await store.refresh(); if (around.label) saveMarks(around.label, store.marks()); redraw((v) => v + 1); }}>{x.fill}</button>
           )}
         </div>}
-        <div class="hints">
-          {((view.kind === 'trash' ? [['↑↓', h.choose], [key('go:day'), x.today]] : view.kind === 'review' ? [['↑↓', h.choose], ['1–4', x.decide.join(', ')]] : view.kind === 'flows' ? [[key('go:day'), x.today]] : view.kind === 'board' ? [['↑↓', h.choose], ['1–4', h.column], [key('prio'), h.prio], ['↵', h.open], [key('new'), h.new]] : view.kind === 'week' ? [['↑↓', h.choose], [key('done'), h.done], ['↵', h.open], [`1–${weekCols.length}`, h.day], [key('new'), h.new]]
+        {!settings.clean && <div class="hints">
+          {((view.kind === 'trash' ? [['↑↓', h.choose], [key('go:day'), x.today]] : view.kind === 'review' ? [['↑↓', h.choose], ['1–4', x.decide.join(', ')]] : view.kind === 'flows' ? [[key('go:day'), x.today]] : view.kind === 'board' ? [['↑↓', h.choose], ['1–4', h.column], [key('prio'), h.prio], ['↵', h.open], [key('new'), h.new]] : view.kind === 'month' ? [['↑↓', h.choose], [key('done'), h.done], ['↵', h.open], [key('prio'), h.prio], [key('new'), h.new]] : view.kind === 'table' ? [['↑↓', h.choose], [key('done'), h.done], ['1–5', h.day], [key('prio'), h.prio], [key('wait'), h.wait], [key('new'), h.new]] : view.kind === 'week' ? [['↑↓', h.choose], [key('done'), h.done], ['↵', h.open], [`1–${weekCols.length}`, h.day], [key('new'), h.new]]
             : [['↑↓', h.choose], [key('done'), h.done], ['→', h.steps], ['1–5', h.day], [key('prio'), h.prio], [key('wait'), h.wait], [key('nest'), h.nest], [key('new'), h.new]]) as [string, string][]).filter(([k]) => k).map(([k, n]) => <span key={k}><kbd>{k}</kbd> {n}</span>)}
           <span>{key('commands') && <kbd>{key('commands')}</kbd>} <button onClick={showCommands}>{x.allCommands}</button></span>
-        </div>
+        </div>}
       </main>
 
-      {(searching || (!columns && view.kind !== 'flows')) && <aside class={lesson === undefined ? '' : 'room'} aria-label={x.details} onFocusIn={(e) => { panelBusy.current = isField(e.target); }} onFocusOut={() => { panelBusy.current = false; redraw((v) => v + 1); }}>
+      {(searching || (!columns && view.kind !== 'flows' && (view.kind !== 'table' || settings.tableDetails))) && <aside class={lesson === undefined ? '' : 'room'} aria-label={x.details} onFocusIn={(e) => { panelBusy.current = isField(e.target); }} onFocusOut={() => { panelBusy.current = false; redraw((v) => v + 1); }}>
         {offer && (
           <section class="tips" aria-label={x.offers[offer][0]}>
             <div class="tip offer"><b>{x.offers[offer][0]}</b><p>{x.offers[offer][1]}</p><button class="btn main" onClick={single(() => void takeOffer(offer))}>{x.offerYes}</button><button class="plain" onClick={single(() => answered(offer))}>{x.offerNo}</button><small>{x.offerNote}</small></div>
@@ -924,6 +974,7 @@ function Main({ store, settings, setSettings, dark, leave, practise, back, resta
             <label>{x.look}<select class="f" value={settings.look} onChange={(e) => setSettings({ ...settings, look: e.currentTarget.value as Settings['look'] })}><option value="system">{x.system}</option><option value="light">{x.light}</option><option value="dark">{x.dark}</option></select></label>
             <label>{x.language}<select class="f" value={settings.lang} onChange={(e) => setSettings({ ...settings, lang: e.currentTarget.value as Lang })}><option value="de">Deutsch</option><option value="en">English</option></select></label>
             <label class="switch"><input type="checkbox" checked={settings.animations} onChange={(e) => setSettings({ ...settings, animations: e.currentTarget.checked })} />{x.animations}</label>
+            <label class="switch"><input type="checkbox" checked={settings.clean} onChange={(e) => setSettings({ ...settings, clean: e.currentTarget.checked })} /><span>{x.clean}<small>{x.cleanText}</small></span></label>
             {native && <label>{x.quickLook}<select class="f" value={settings.quick} onChange={(e) => setSettings({ ...settings, quick: e.currentTarget.value as Settings['quick'] })}>{(['day', 'slim', 'input'] as const).map((k) => <option key={k} value={k}>{x.quickLooks[k]}</option>)}</select></label>}
             <label class="switch"><input type="checkbox" checked={settings.keyTips} onChange={(e) => setSettings({ ...settings, keyTips: e.currentTarget.checked })} />{x.keyTips}</label>
             <div class="color"><input type="color" aria-label={x.accent} value={settings.accent ?? defaultAccent(dark)} onChange={(e) => setSettings({ ...settings, accent: e.currentTarget.value })} />{x.accent}{settings.accent && <button class="btn" onClick={() => setSettings({ ...settings, accent: undefined })}>{x.reset}</button>}</div>

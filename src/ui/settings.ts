@@ -3,14 +3,25 @@ import type { Cmd } from './learn';
 import { refuse } from './keys';
 import { app, native } from './native';
 
-export const AREAS = ['review', 'waiting', 'week', 'board', 'flows', 'projects'] as const;
+export const AREAS = ['review', 'waiting', 'week', 'month', 'board', 'table', 'flows', 'projects'] as const;
 export type Area = (typeof AREAS)[number];
-const PRESET: Record<'simple' | 'standard' | 'all', readonly Area[]> = { simple: [], standard: ['waiting', 'week', 'projects'], all: ['review', 'waiting', 'week', 'flows', 'projects'] };
+const PRESET: Record<'simple' | 'standard' | 'all', readonly Area[]> = { simple: [], standard: ['waiting', 'week', 'month', 'table', 'projects'], all: ['review', 'waiting', 'week', 'month', 'table', 'flows', 'projects'] };
 export const shows = (s: Settings, a: Area) => s.areas[a] ?? PRESET[s.scope].includes(a);
 
 export interface Settings {
   look: 'system' | 'light' | 'dark'; lang: Lang; accent?: string; colors: Record<string, string>; animations: boolean;
   scope: 'simple' | 'standard' | 'all'; tips: boolean; keyTips: boolean; declined: string[]; known: Partial<Record<Cmd, number>>; practised: boolean;
+  /** without explanations, examples and key hints */
+  clean: boolean;
+  /** columns of the table in their order, empty for the usual ones */
+  table: string[];
+  /** width of a column in pixels, only where it was dragged */
+  tableWidths: Record<string, number>;
+  /** column the table is sorted by, `due` or `due:down` */
+  tableSort: string;
+  tableShow: 'open' | 'done' | 'all';
+  /** show the selected task beside the table */
+  tableDetails: boolean;
   /** time of day for the reminder, empty for none */
   remindAt: string;
   /** go through what was left over on the first opening of a day */
@@ -48,7 +59,7 @@ export interface Settings {
 }
 const KEY = 'markdown-task';
 
-const defaults = (): Settings => ({ look: 'system', lang: navigator.language.startsWith('de') ? 'de' : 'en', colors: {}, animations: true, scope: 'all', tips: true, keyTips: true, declined: [], known: {}, practised: false, remindAt: '', morning: true, followUp: 3, calendar: false, calendarsOff: [], offered: [], purgeDays: 0, purgeFor: '', keys: {}, areas: {}, names: {}, quick: 'day', hiddenFlows: [], own: [], read: [], setup: false, autoUpdate: true });
+const defaults = (): Settings => ({ look: 'system', lang: navigator.language.startsWith('de') ? 'de' : 'en', colors: {}, animations: true, clean: false, table: [], tableWidths: {}, tableSort: '', tableShow: 'open', tableDetails: true, scope: 'all', tips: true, keyTips: true, declined: [], known: {}, practised: false, remindAt: '', morning: true, followUp: 3, calendar: false, calendarsOff: [], offered: [], purgeDays: 0, purgeFor: '', keys: {}, areas: {}, names: {}, quick: 'day', hiddenFlows: [], own: [], read: [], setup: false, autoUpdate: true });
 export const loadSettings = (): Settings => {
   const base = defaults();
   try {
@@ -66,7 +77,7 @@ export const saveSettings = (s: Settings) => {
 export const settingsText = (s: Settings) => JSON.stringify({ app: 'markdown-task', settings: s }, null, 2);
 
 export const PURGE = [0, 7, 14, 30, 60, 90] as const;
-const CHOICES: Partial<Record<keyof Settings, readonly unknown[]>> = { look: ['system', 'light', 'dark'], lang: ['de', 'en'], scope: ['simple', 'standard', 'all'], quick: ['day', 'slim', 'input'], purgeDays: PURGE };
+const CHOICES: Partial<Record<keyof Settings, readonly unknown[]>> = { look: ['system', 'light', 'dark'], lang: ['de', 'en'], scope: ['simple', 'standard', 'all'], quick: ['day', 'slim', 'input'], tableShow: ['open', 'done', 'all'], purgeDays: PURGE };
 const COLOR = /^#[0-9a-f]{6}$/i;
 /** Reads a settings file. Only fields the app knows, of the right kind, are taken over; anything else keeps its default. */
 export function readSettings(text: string): Settings | undefined {
@@ -75,7 +86,7 @@ export function readSettings(text: string): Settings | undefined {
     if (file?.app !== 'markdown-task' || typeof file.settings !== 'object' || !file.settings) return undefined;
     const from = file.settings as Record<string, unknown>;
     const out = defaults() as unknown as Record<string, unknown>;
-    const KIND: Partial<Record<keyof Settings, string>> = { colors: 'string', known: 'number', areas: 'boolean', names: 'string', keys: 'string' };
+    const KIND: Partial<Record<keyof Settings, string>> = { colors: 'string', known: 'number', areas: 'boolean', names: 'string', keys: 'string', tableWidths: 'number' };
     for (const [key, base] of Object.entries(out)) {
       const v = from[key];
       if (Array.isArray(base) ? !Array.isArray(v) || v.some((y) => typeof y !== 'string') : typeof v !== typeof base || v === null || Array.isArray(v)) continue;
