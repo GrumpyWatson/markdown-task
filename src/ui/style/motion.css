@@ -1,0 +1,48 @@
+/* Everything that moves. theme.ts sets data-still when the user or the system wants none of it. */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 60; } }
+@keyframes ring { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent); } }
+@keyframes bell { 20% { transform: rotate(16deg); } 40% { transform: rotate(-13deg); } 60% { transform: rotate(9deg); } 80% { transform: rotate(-5deg); } }
+
+/* ---------- coming in ---------- */
+h1, dialog[open]::backdrop { animation: fade .2s; }
+.toast, .help, .cal, .about, .tip { animation: rise .24s var(--soft-out); }
+.coach, .coach .card, .setupstep { animation: rise .35s var(--soft-out); }
+.setupstep h1 { animation: none; }
+dialog[open], .chips > * { animation: pop .2s var(--soft-out); }
+.lefttask { animation: drop .25s backwards; }
+.welcome > * { animation: rise .4s var(--soft-out) backwards; }
+.welcome > :nth-child(2) { animation-delay: .05s; }
+.welcome > :nth-child(3) { animation-delay: .1s; }
+.welcome > :nth-child(n + 4) { animation-delay: .15s; }
+.finished path { animation: draw .7s ease .15s backwards; }
+.ringone .bell { animation: bell .9s .25s 2 ease-in-out; }
+/* The parts of the small window follow each other; --i is their place. */
+.quick.open .in { animation: drop .4s cubic-bezier(.2, .9, .3, 1) backwards; animation-delay: calc(40ms + var(--i) * 34ms); }
+
+/* ---------- changing ---------- */
+.row { transition: background-color .16s, border-color .16s, opacity .25s, box-shadow .12s; }
+.row.held, .wcard.held { opacity: .35; }
+.wcard, .wcol, .steps, .mark, .options label { transition: border-color .16s, background-color .16s, opacity .16s; }
+nav button, .days button, .btn, .chips button, .calgrid button { transition: background-color .16s, border-color .16s, color .16s, transform .12s; }
+.btn:active, .days button:active, .check:active i { transform: scale(.96); }
+.days button.over, nav button.over { transform: scale(1.04); }
+.tog svg, .fold, .group summary::after { transition: transform .2s; }
+.dots i { transition: background-color .3s; }
+.ring .v { transition: stroke-dasharray .6s cubic-bezier(.3, .9, .3, 1); }
+
+/* ---------- ticking off ---------- */
+.txt { transition: background-size .28s ease .06s; }
+.check i { transition: background-color .16s, border-color .16s; }
+.check path { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .24s ease .05s; }
+.check.on path { stroke-dashoffset: 0; }
+.burst { position: fixed; z-index: 6; width: 22px; height: 22px; border: 2px solid var(--accent); border-radius: 50%; pointer-events: none; }
+
+/* ---------- what the practice card talks about ---------- */
+[data-coach=done] .row.sel > .line .check i, [data-coach=steps] .row.sel .tog, [data-coach=new] .entry, [data-coach=undo] .toast, [data-coach=day] .days button:nth-child(2) { animation: ring 1.6s infinite; }
+[data-coach=steps] .tog { border-radius: 10px; }
+
+:root[data-still] *, :root[data-still] *::before, :root[data-still] *::after, :root[data-still] *::backdrop { animation: none !important; transition: none !important; }

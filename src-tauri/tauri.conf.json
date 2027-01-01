@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Markdown Task",
+  "version": "../package.json",
+  "identifier": "io.github.jnbp.markdown-task",
+  "build": { "frontendDist": "../dist/app", "beforeBuildCommand": "npm run build" },
+  "app": {
+    "macOSPrivateApi": true,
+    "security": { "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost" },
+    "windows": [
+      { "label": "main", "visible": false, "title": "Markdown Task", "width": 1240, "height": 820, "minWidth": 720, "minHeight": 480, "dragDropEnabled": false, "backgroundThrottling": "disabled" },
+      { "label": "quick", "url": "index.html#quick", "title": "Markdown Task", "width": 520, "height": 660, "visible": false, "decorations": false, "transparent": true, "shadow": false, "backgroundThrottling": "disabled", "resizable": false, "alwaysOnTop": true, "skipTaskbar": true, "visibleOnAllWorkspaces": true, "dragDropEnabled": false }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "nsis"],
+    "category": "Productivity",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "resources": { "../LICENSE": "LICENSE", "../THIRD-PARTY.txt": "THIRD-PARTY.txt", "../dist/mcp-server.mjs": "mcp-server.mjs", "../dist/raycast/": "raycast/" },
+    "macOS": { "signingIdentity": "-", "minimumSystemVersion": "13.3", "entitlements": "Entitlements.plist", "files": { "Resources/de.lproj/InfoPlist.strings": "lproj/de/InfoPlist.strings", "Resources/de.lproj/ServicesMenu.strings": "lproj/de/ServicesMenu.strings" } },
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  }
+}

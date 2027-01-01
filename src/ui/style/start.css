@@ -1,0 +1,13 @@
+.welcome { display: flex; flex-direction: column; gap: 12px; width: min(440px, 90vw); margin: auto; }
+.welcome .btn { width: 100%; }
+.welcome .small { margin: -4px 0 8px; }
+
+.setup { display: flex; flex-direction: column; gap: 24px; width: min(520px, 92vw); max-height: 100%; margin: auto; padding: 32px 6px; overflow-y: auto; }
+.setupstep { min-height: 380px; }
+.setupstep > p { color: var(--muted); }
+.setupstep > .picked { font-weight: 600; color: var(--ink); }
+.setupnav { display: flex; justify-content: space-between; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.set .options label { flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 15px; color: var(--ink); cursor: pointer; }
+.set .options .on { background: var(--soft); border-color: var(--accent); }
+.options input { width: 18px; height: 18px; accent-color: var(--accent); }

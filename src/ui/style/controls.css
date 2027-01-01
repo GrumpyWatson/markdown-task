@@ -1,0 +1,63 @@
+/* ---------- buttons ---------- */
+.btn { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--field); border-radius: 10px; font-weight: 500; }
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.danger { color: var(--late); }
+.btn.restore { flex: none; min-height: 36px; margin-right: 10px; padding: 0 12px; }
+.btn.two-line { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 52px; line-height: 1.25; }
+.two-line small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.btn:disabled { opacity: .45; cursor: default; }
+.link { min-height: 32px; padding: 6px 0; font-size: 14px; color: var(--muted); text-decoration: underline; }
+.key {
+  display: inline-block; min-width: 26px; padding: 1px 7px; border: 1.5px solid var(--field); border-bottom-width: 3px; border-radius: 7px;
+  background: var(--card); color: var(--ink); font-size: 14px; text-align: center; white-space: nowrap;
+}
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+/* two or more choices in one frame */
+.seg { display: flex; padding: 2px; border: 1.5px solid var(--line); border-radius: 9px; }
+.seg button { min-height: 28px; padding: 0 12px; border-radius: 6px; font-size: 14px; color: var(--muted); }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+
+.weeknav { display: flex; align-items: center; gap: 6px; }
+.weeknav .btn { min-height: 36px; padding: 0 12px; }
+
+/* ---------- the circle in front of a task ---------- */
+.check { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 46px; padding: 0; }
+.check i { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 2px solid var(--box); border-radius: 50%; }
+.check svg { opacity: 0; color: var(--accent-ink); }
+.check:hover i { border-color: var(--accent); }
+.check.on i { background: var(--accent); border-color: var(--accent); }
+.check.on svg, .check:hover svg { opacity: 1; }
+.check.s { width: 38px; height: 38px; }
+.check.s i { width: 17px; height: 17px; border-width: 1.8px; }
+
+/* ---------- fields ---------- */
+.f {
+  width: 100%; min-height: 40px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--ink); font-size: 15px;
+}
+.f:hover { border-color: var(--field); }
+.f.time { width: 120px; }
+textarea.f { min-height: 110px; max-height: 340px; resize: vertical; field-sizing: content; }
+select.f {
+  appearance: none; -webkit-appearance: none; padding-right: 30px; text-overflow: ellipsis;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--field) 50%) right 15px center / 6px 6px no-repeat,
+    linear-gradient(135deg, var(--field) 50%, transparent 50%) right 9px center / 6px 6px no-repeat,
+    var(--card);
+}
+/* WebKit shows the date of today in an empty field. */
+input[type=date].blank:not(:focus)::-webkit-datetime-edit, input[type=datetime-local].blank:not(:focus)::-webkit-datetime-edit { opacity: 0; }
+aside label, .set label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 12px 10px; }
+.two > * { min-width: 0; }
+.two .f { min-width: 0; padding-left: 8px; }
+.two input.f { padding-right: 8px; }
+
+/* groups of buttons that can each be on */
+.areapick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.areapick button { padding: 4px 11px; border: 1.5px solid var(--field); border-radius: 9px; background: var(--card); font-size: 14px; color: var(--ink); }
+.areapick button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); }
+
+.set label.switch { flex-direction: row; align-items: center; gap: 10px; min-height: 36px; font-size: 15px; color: var(--ink); }
+.switch input[type=checkbox], .area input[type=checkbox] { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }

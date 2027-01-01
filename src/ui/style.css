@@ -1,0 +1,13 @@
+/* One file for each part of the app. Colours and sizes that repeat are in base.css. */
+@import './style/base.css';
+@import './style/controls.css';
+@import './style/window.css';
+@import './style/entry.css';
+@import './style/tasks.css';
+@import './style/columns.css';
+@import './style/panel.css';
+@import './style/dialogs.css';
+@import './style/notices.css';
+@import './style/start.css';
+@import './style/quick.css';
+@import './style/motion.css';

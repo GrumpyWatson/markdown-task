@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>de</string>
+  <key>CFBundleLocalizations</key><array><string>de</string><string>en</string></array>
+  <!-- A sleeping app would remind too late. -->
+  <key>LSAppNapIsDisabled</key><true/>
+  <!-- Selected text from any program, see src/mac/services.rs. German in lproj/de. -->
+  <key>NSServices</key><array><dict>
+    <key>NSMenuItem</key><dict><key>default</key><string>New Task in Markdown Task</string></dict>
+    <key>NSMessage</key><string>newTask</string>
+    <key>NSPortName</key><string>Markdown Task</string>
+    <key>NSSendTypes</key><array><string>public.utf8-plain-text</string><string>NSStringPboardType</string></array>
+    <key>NSRequiredContext</key><dict/>
+  </dict></array>
+  <!-- German in lproj/de -->
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Markdown Task shows the events of the day above your tasks. It only reads them, and nothing is stored or passed on.</string>
+  <key>NSCalendarsUsageDescription</key><string>Markdown Task shows the events of the day above your tasks. It only reads them, and nothing is stored or passed on.</string>
+</dict></plist>

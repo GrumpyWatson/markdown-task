@@ -1,0 +1,53 @@
+/* The small window is see-through and larger than its card, which leaves room for the shadow. */
+html.see-through, html.see-through body { background: transparent; }
+.qwrap { display: flex; flex-direction: column; height: 100%; padding: 6px 36px 54px; }
+.qwrap.up { justify-content: flex-end; padding: 54px 36px 6px; }
+.quick {
+  --track: var(--side);
+  display: flex; flex-direction: column; min-height: 0; max-height: 100%; border: 1px solid var(--line); border-radius: 18px; background: var(--bg);
+  box-shadow: 0 18px 38px -10px rgba(10, 16, 32, .34), 0 3px 10px rgba(10, 16, 32, .12); overflow: hidden;
+  /* It grows out of the icon that was clicked: --from is how far that is from the left. */
+  transform-origin: var(--from) -8px; transform: scale(.92) translateY(-9px); visibility: hidden; opacity: 0;
+  transition: transform .15s ease-in, opacity .13s, visibility 0s .15s;
+}
+.up .quick { transform-origin: var(--from) calc(100% + 8px); transform: scale(.92) translateY(9px); }
+.qwrap .quick.open { visibility: visible; opacity: 1; transform: none; transition: transform .4s cubic-bezier(.2, 1.25, .35, 1), opacity .15s, visibility 0s; }
+:root[data-dark] .quick { --track: #30343b; }
+
+/* ---------- the day as a ring ---------- */
+.qday { display: flex; align-items: center; gap: 15px; padding: 16px 18px 10px; }
+.qday h2 { font-size: 20px; line-height: 1.2; }
+.qday p { font-size: 14px; color: var(--muted); }
+.ring { position: relative; flex: none; width: 56px; height: 56px; }
+.ring > svg { transform: rotate(-90deg); }
+.ring span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; }
+.ring span svg { color: var(--accent); }
+
+/* ---------- entry ---------- */
+.qentry { flex: none; }
+.quick .entry { padding: 0 18px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.quick .entry input { height: 58px; font-size: 18px; }
+.quick .entry svg { color: var(--accent); }
+.quick .cal { max-width: none; }
+.quick.day .entry { margin: 0 14px 6px; padding: 0 12px; border-radius: 12px; background: var(--side); }
+.quick.day .entry input { height: 48px; font-size: 16px; }
+.quick.day .help button { background: var(--bg); }
+.quick.input .entry input { height: 70px; font-size: 21px; }
+.quick .ringing { margin: 12px 14px 6px; }
+.quick .agenda { margin: 0 18px 10px; font-size: 14px; }
+.quick .agenda .link { flex: none; margin-left: auto; }
+
+/* ---------- list ---------- */
+.qhead { display: flex; justify-content: space-between; padding: 10px 18px 4px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.qpeek { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 11px 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.qpeek b { color: var(--ink); }
+.qpeek[aria-expanded=true] svg { transform: rotate(180deg); }
+.qlist { min-height: 0; margin: 0; padding: 0 8px 6px; list-style: none; overflow-y: auto; }
+.qnone { padding: 8px 18px 14px; color: var(--muted); }
+.qempty { display: grid; justify-items: start; gap: 12px; padding: 18px; }
+
+.qfoot { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 18px 11px; border-top: 1px solid var(--line); font-size: 13px; }
+.qfoot button { padding: 0; font-weight: 500; }
+.qfoot .qquit { color: var(--muted); }
+.qfoot button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.qnote { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
