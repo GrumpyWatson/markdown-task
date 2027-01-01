@@ -1,56 +1,64 @@
 :root {
   --bg: #fff;
-  --side: #f1f2f5;
-  --side-on: #dfe2e9;
+  --side: #fafafa;
+  --side-on: #ebebed;
+  --hover: #f4f4f5;
   --card: #fff;
-  --ink: #16181d;
-  --muted: #5b616e;
-  --line: #e2e5ea;
-  --row-line: #e9ebef;
-  --field: #8b93a1;
-  --box: #7f8795;
-  --late: #b3261e;
-  --toast: #16181d;
-  --toast-ink: #fff;
+  --ink: #09090b;
+  --muted: #6b6b74;
+  --line: #e4e4e7;
+  --row-line: #ededf0;
+  --field: #d4d4d8;
+  --box: #a1a1aa;
+  --late: #dc2626;
+  --wait: #b45309;
+  --good: #15803d;
   /* --accent, --accent-ink and --soft are set by theme.ts */
+  --ring: color-mix(in srgb, var(--accent) 22%, transparent);
+  --flat: 0 1px 2px #0000000d;
+  --float: 0 4px 12px -2px #0000001a, 0 2px 4px -2px #0000001a;
   --soft-out: cubic-bezier(.2, .8, .2, 1);
   color-scheme: light;
 }
 :root[data-dark] {
-  --bg: #191b1f;
-  --side: #121417;
-  --side-on: #2a2e35;
-  --card: #22252a;
-  --ink: #eceef1;
-  --muted: #a5acb6;
-  --line: #30343b;
-  --row-line: #24272c;
-  --field: #6d7581;
-  --box: #7e8691;
-  --late: #ff9c8f;
-  --toast: #eceef1;
-  --toast-ink: #16181d;
+  --bg: #09090b;
+  --side: #111113;
+  --side-on: #27272a;
+  --hover: #1f1f23;
+  --card: #18181b;
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --line: #27272a;
+  --row-line: #1f1f23;
+  --field: #3f3f46;
+  --box: #71717a;
+  --late: #f87171;
+  --wait: #fbbf24;
+  --good: #4ade80;
+  --flat: 0 1px 2px #0006;
+  --float: 0 8px 24px -4px #000a;
   color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 15px/1.4 'Instrument Sans Variable', system-ui, sans-serif; overflow: hidden; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 'Geist Variable', system-ui, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: transparent; }
 h1, h2, p { margin: 0; }
-h1 { font-size: 28px; line-height: 1.15; font-weight: 600; }
-h2 { font-size: 16px; font-weight: 600; }
+h1 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; }
+h2 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 b { font-weight: 600; }
-kbd { font: inherit; font-weight: 600; color: var(--ink); }
+kbd { font: inherit; font-weight: 500; color: var(--ink); }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 
 .muted { color: var(--muted); }
 .late { color: var(--late) !important; }
 .small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.dot.s { width: 8px; height: 8px; }
+.icon { flex: none; }
+.dot { width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; flex: none; }
+.dot.s { width: 7px; height: 7px; margin: 0; }
 
 /* Only things that can be dragged lose their text selection, which WebKit needs for dragging. */
 [draggable=true] { -webkit-user-drag: element; -webkit-user-select: none; user-select: none; }

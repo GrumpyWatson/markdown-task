@@ -21,6 +21,23 @@ node scripts/pictures.mjs            # the pictures of the README
 
 `dist/Markdown Task Test.html` is the whole interface in one file, for Chrome or Edge.
 
+## Builds on GitHub
+
+`.github/workflows/mac.yml` builds the Mac app on every push and keeps it as a ZIP under **Actions**. Pushing a tag such as `v0.2.0` publishes it as a release, and the app offers that as an update. Where the app looks is set in `src-tauri/src/update.rs`.
+
+macOS opens a downloaded app without a warning only if Apple has checked it. That needs a paid membership in the [Apple Developer Program](https://developer.apple.com/programs/) and these secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | What it is |
+|---|---|
+| `APPLE_CERTIFICATE` | the certificate "Developer ID Application" with its private key as `.p12`, in Base64: `base64 -i certificate.p12 \| pbcopy` |
+| `APPLE_CERTIFICATE_PASSWORD` | the password of the `.p12` |
+| `APPLE_SIGNING_IDENTITY` | the name of the certificate, `Developer ID Application: Name (TEAMID)` |
+| `APPLE_API_ISSUER` | the Issuer ID from App Store Connect → Users and Access → Integrations |
+| `APPLE_API_KEY` | the Key ID from the same page |
+| `APPLE_API_KEY_P8` | the content of the downloaded file `AuthKey_….p8` |
+
+Without them the build is only for testing, and a release is refused.
+
 ## Where things are
 
 | Folder | |
@@ -28,7 +45,7 @@ node scripts/pictures.mjs            # the pictures of the README
 | `src/core` | Tasks, lossless editing, the store with undo and conflicts, quick entry, suggestions. It knows neither interface nor file system. |
 | `src/node` | Files for Raycast and the MCP server |
 | `src/mcp` | The MCP server, over stdio. `config.json` of the app sets what it may do. |
-| `src/ui/desk` | The large window. `views.ts` decides which tasks a view shows, `desk.ts` holds the state, `task-actions.ts` what can be done with a task. |
+| `src/ui/desk` | The large window. `views.ts` decides which tasks a view shows and how they are laid out, `desk.ts` holds the state, `task-actions.ts` what can be done with a task. |
 | `src/ui/parts` | Pieces that both windows or several views use |
 | `src/ui/quick.tsx` | The small window |
 | `src/ui/native.ts` | The only place that talks to the shell |

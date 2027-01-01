@@ -26,14 +26,16 @@ export function readable(color: string, background: string, min: number): string
   return end;
 }
 
-const background = (dark: boolean) => (dark ? '#191b1f' : '#ffffff');
-export const defaultAccent = (dark: boolean) => (dark ? '#8ab6ff' : '#2251dc');
+const background = (dark: boolean) => (dark ? '#09090b' : '#ffffff');
+/** Labels also stand on cards, which are a little lighter in the dark. */
+const card = (dark: boolean) => (dark ? '#18181b' : '#ffffff');
+export const defaultAccent = (dark: boolean) => (dark ? '#fafafa' : '#18181b');
 function accentColors(chosen: string, dark: boolean): Record<string, string> {
   const accent = readable(chosen, background(dark), 4.5);
   return {
     '--accent': accent,
-    '--accent-ink': contrast(accent, '#ffffff') >= 4.5 ? '#ffffff' : '#101216',
-    '--soft': mix(background(dark), accent, dark ? 0.16 : 0.08),
+    '--accent-ink': contrast(accent, '#ffffff') >= 4.5 ? '#ffffff' : '#18181b',
+    '--soft': mix(background(dark), accent, dark ? 0.1 : 0.06),
   };
 }
 
@@ -44,16 +46,17 @@ export const labelColor = (name: string, chosen: Colors, all: string[]): string 
   chosen[name] ?? PALETTE[Math.max(0, all.indexOf(name)) % PALETTE.length]!;
 /** The same, but readable on the background of the app. */
 export const shownColor = (name: string | undefined, chosen: Colors, all: string[], dark: boolean): string =>
-  (name ? readable(labelColor(name, chosen, all), background(dark), 3) : dark ? '#7e8691' : '#8d95a3');
+  (name ? readable(labelColor(name, chosen, all), card(dark), 3) : dark ? '#71717a' : '#a1a1aa');
 
 export const prefersDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
 export const isDark = (look: string, system = prefersDark()) => look === 'dark' || (look === 'system' && system);
 
 /** Sets the colours, the language and whether things may move, for the whole window. */
-export function applyLook(s: { accent?: string; lang: string; animations: boolean }, dark: boolean): void {
+export function applyLook(s: { accent?: string; lang: string; animations: boolean; clean: boolean }, dark: boolean): void {
   const root = document.documentElement;
   root.lang = s.lang;
   root.toggleAttribute('data-dark', dark);
+  root.toggleAttribute('data-clean', s.clean);
   motion.on = s.animations && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.toggleAttribute('data-still', !motion.on);
   for (const [name, color] of Object.entries(accentColors(s.accent ?? defaultAccent(dark), dark))) root.style.setProperty(name, color);

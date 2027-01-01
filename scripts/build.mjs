@@ -3,7 +3,7 @@
 import { build } from 'esbuild';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const FONT = { family: 'Instrument Sans Variable', weight: '400 700', file: 'node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2' };
+const FONT = { family: 'Geist Variable', weight: '400 700', file: 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2' };
 
 const bundle = async (options) => {
   const { outputFiles } = await build({ bundle: true, minify: true, write: false, legalComments: 'none', logOverride: { 'import-is-undefined': 'silent' }, ...options });

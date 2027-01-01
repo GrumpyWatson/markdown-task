@@ -1,0 +1,28 @@
+/* The lines between the days are the background, seen through the gaps. */
+.month {
+  position: relative; flex: 1 1 0; min-height: 0; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto; grid-auto-rows: minmax(min-content, 1fr); gap: 1px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--line);
+}
+.month .wd { position: sticky; top: 0; z-index: 1; padding: 7px 10px; background: var(--side); font-size: 12px; font-weight: 500; color: var(--muted); }
+
+.mday { display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 104px; padding: 5px; background: var(--bg); outline: 2px solid transparent; outline-offset: -2px; }
+.mday.over { outline-color: var(--accent); }
+.mday.dim { background: var(--side); }
+.num { align-self: flex-start; min-width: 24px; height: 22px; padding: 0 5px; border-radius: 6px; font-size: 12px; line-height: 22px; font-weight: 500; text-align: center; font-variant-numeric: tabular-nums; }
+.mday.dim .num { color: var(--muted); opacity: .7; }
+button.num:hover { background: var(--side-on); }
+.mday.now .num { background: var(--accent); color: var(--accent-ink); }
+
+.mtask {
+  flex: none; display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; height: 23px; padding: 0 6px;
+  border: 1px solid transparent; border-radius: 5px; background: var(--hover); text-align: left; cursor: grab;
+}
+.mtask:hover { border-color: var(--field); }
+.mtask.sel { border-color: var(--accent); }
+.mtask .name { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtask.is-done { background: transparent; cursor: pointer; }
+.mtask.is-done .name { text-decoration: line-through; color: var(--muted); }
+.mtask.is-done .dot { opacity: .5; }
+.more { align-self: flex-start; height: 19px; padding: 0 6px; border-radius: 5px; font-size: 12px; color: var(--muted); }
+.more:hover { background: var(--side-on); color: var(--ink); }

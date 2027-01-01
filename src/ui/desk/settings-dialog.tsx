@@ -22,6 +22,7 @@ function LookPart() {
       <Choice label={x.look} value={settings.look} set={(look) => change({ look })} options={LOOKS.map((l) => [l, x[l]] as const)} />
       <Choice<Lang> label={x.language} value={settings.lang} set={(lang) => change({ lang })} options={[['de', 'Deutsch'], ['en', 'English']]} />
       <Switch on={settings.animations} set={(animations) => change({ animations })} label={x.animations} />
+      <Switch on={settings.clean} set={(clean) => change({ clean })} label={x.clean} why={x.cleanText} />
       {native && <Choice label={x.quickLook} value={settings.quick} set={(quick) => change({ quick })} options={QUICK_LOOKS.map((q) => [q, x.quickLooks[q]] as const)} />}
       <Switch on={settings.keyTips} set={(keyTips) => change({ keyTips })} label={x.keyTips} />
       <ColorField name={x.accent} value={settings.accent ?? defaultAccent(dark)} set={(accent) => change({ accent })}>

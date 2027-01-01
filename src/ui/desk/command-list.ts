@@ -10,10 +10,12 @@ export function commandList(d: Desk): Command[] {
   const { x, sel, view, today, do: act, go, setDialog } = d;
   const c = x.cmd;
   const noRow = !sel || !d.rows;
+  /** the keys 1 to 5 plan a task in lists and in the table */
+  const noDay = !sel || !(d.rows || d.layout === 'table') || view.kind === 'review';
   const on = (job: (t: NonNullable<typeof sel>) => unknown) => () => { if (sel) return job(sel); };
   const goTo = (id: string, name: string, to: Parameters<typeof go>[0]): Command => ({ id: `go:${id}`, name: c.go + name, run: () => go(to) });
 
-  const places = ([['review', x.review], ['waiting', x.waiting], ['week', x.week], ['board', x.board], ['flows', x.flows]] as const)
+  const places = ([['review', x.review], ['waiting', x.waiting], ['week', x.week], ['month', x.month], ['board', x.board], ['table', x.table], ['flows', x.flows]] as const)
     .filter(([kind]) => d.has[kind]).map(([kind, name]) => goTo(kind, name, { kind }));
 
   return [
@@ -26,7 +28,7 @@ export function commandList(d: Desk): Command[] {
     } },
     { id: 'done', name: c.done, off: !sel, run: on(act.toggle) },
     { name: c.steps, key: '→', off: noRow, run: on((t) => d.openSteps(t.file)) },
-    ...d.days.map((day, i) => ({ name: c.to + d.bucketName(day), key: String(i + 1), off: noRow || view.kind === 'review', run: on((t) => act.toDay(t, day)) })),
+    ...d.days.map((day, i) => ({ name: c.to + d.bucketName(day), key: String(i + 1), off: noDay, run: on((t) => act.toDay(t, day)) })),
     { id: 'wait', name: c.wait, off: !sel, run: on((t) => (t.status === 'waiting' ? d.who.current?.focus() : act.wait(t))) },
     { id: 'nest', name: c.nest, off: !d.above, run: on((t) => d.above && act.nest(t, d.above)) },
     { name: c.up, key: `${ARROWS}↑`, off: noRow, run: on((t) => act.moveBy(t, -1)) },
@@ -47,6 +49,7 @@ export function commandList(d: Desk): Command[] {
     { id: 'recap', name: x.recap, run: () => setDialog({ kind: 'recap' }) },
     { id: 'left', name: x.leftOver, off: !d.left.length, run: () => setDialog({ kind: 'left' }) },
     { id: 'look', name: c.look, run: () => d.change({ look: d.dark ? 'light' : 'dark' }) },
+    { id: 'clean', name: c.clean, run: () => d.change((s) => ({ clean: !s.clean })) },
     { id: 'commands', name: x.allCommands, run: d.showCommands },
     { name: x.practice, run: d.session.practise },
     { id: 'settings', name: x.settings, run: () => setDialog({ kind: 'settings' }) },

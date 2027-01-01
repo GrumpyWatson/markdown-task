@@ -1,10 +1,11 @@
+import type { TableShow } from './desk/views';
 import type { Lang } from './i18n';
 import { type Skill, refuse } from './keys';
 import { native, shell } from './native';
 import { recall, recallJson, remember } from './storage';
 
 /** Entries of the sidebar that can be switched off and renamed. */
-export const AREAS = ['review', 'waiting', 'week', 'board', 'flows', 'projects'] as const;
+export const AREAS = ['review', 'waiting', 'week', 'month', 'board', 'table', 'flows', 'projects'] as const;
 export type Area = (typeof AREAS)[number];
 export const SCOPES = ['simple', 'standard', 'all'] as const;
 export type Scope = (typeof SCOPES)[number];
@@ -19,6 +20,8 @@ export interface Settings {
   /** own colours of labels */
   colors: Record<string, string>;
   animations: boolean;
+  /** without explanations, examples and key hints */
+  clean: boolean;
   /** how much the sidebar shows; `areas` has what was switched by hand */
   scope: Scope;
   areas: Partial<Record<Area, boolean>>;
@@ -54,6 +57,15 @@ export interface Settings {
   purgeFor: string;
   /** how the small window looks */
   quick: (typeof QUICK_LOOKS)[number];
+  /** columns of the table in their order, empty for the usual ones */
+  table: string[];
+  /** widths in pixels, only of columns that were changed by hand */
+  tableWidths: Record<string, number>;
+  /** what the table is sorted by, `due` or `due:down` */
+  tableSort: string;
+  tableShow: TableShow;
+  /** the details stand beside the table */
+  tableDetails: boolean;
   /** flows from elsewhere in the folder that the user took out of the list */
   hiddenFlows: string[];
   /** the first start is finished */
@@ -63,16 +75,17 @@ export interface Settings {
 }
 
 const defaults = (): Settings => ({
-  look: 'system', lang: navigator.language.startsWith('de') ? 'de' : 'en', colors: {}, animations: true,
+  look: 'system', lang: navigator.language.startsWith('de') ? 'de' : 'en', colors: {}, animations: true, clean: false,
   scope: 'all', areas: {}, names: {}, own: [], keys: {}, keyTips: true, tips: true, declined: [], known: {}, practised: false, read: [], offered: [],
   remindAt: '', morning: true, followUp: 3, calendar: false, calendarsOff: [], purgeDays: 0, purgeFor: '',
+  table: [], tableWidths: {}, tableSort: '', tableShow: 'open', tableDetails: true,
   quick: 'day', hiddenFlows: [], setup: false, autoUpdate: true,
 });
 
 const PRESET: Record<Scope, readonly Area[]> = {
   simple: [],
-  standard: ['waiting', 'week', 'projects'],
-  all: ['review', 'waiting', 'week', 'flows', 'projects'],
+  standard: ['waiting', 'week', 'month', 'table', 'projects'],
+  all: ['review', 'waiting', 'week', 'month', 'table', 'flows', 'projects'],
 };
 export const shows = (s: Settings, a: Area): boolean => s.areas[a] ?? PRESET[s.scope].includes(a);
 
@@ -87,12 +100,13 @@ const listOf = (check: Check): Check => (v) => Array.isArray(v) && v.every(check
 const mapOf = (check: Check): Check => (v) => typeof v === 'object' && v !== null && !Array.isArray(v) && Object.values(v).every(check);
 
 const CHECKS: Record<keyof Settings, Check> = {
-  look: oneOf(LOOKS), lang: oneOf(['de', 'en']), accent: isColor, colors: mapOf(isColor), animations: isFlag,
+  look: oneOf(LOOKS), lang: oneOf(['de', 'en']), accent: isColor, colors: mapOf(isColor), animations: isFlag, clean: isFlag,
   scope: oneOf(SCOPES), areas: mapOf(isFlag), names: mapOf(isText), own: listOf(isText), keys: mapOf(isText), keyTips: isFlag, tips: isFlag,
   declined: listOf(isText), known: mapOf((v) => typeof v === 'number'), practised: isFlag, read: listOf(isText), offered: listOf(isText),
   remindAt: (v) => v === '' || (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)),
   morning: isFlag, followUp: (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 60,
   calendar: isFlag, calendarsOff: listOf(isText), purgeDays: oneOf(PURGE), purgeFor: isText,
+  table: listOf(isText), tableWidths: mapOf(Number.isFinite), tableSort: isText, tableShow: oneOf(['open', 'done', 'all']), tableDetails: isFlag,
   quick: oneOf(QUICK_LOOKS), hiddenFlows: listOf(isText), setup: isFlag, autoUpdate: isFlag,
 };
 

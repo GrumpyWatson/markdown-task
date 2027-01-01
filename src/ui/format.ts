@@ -14,6 +14,10 @@ export const formatDay = (day: Day, lang: Lang, options = SHORT): string =>
 export const formatNear = (day: Day, lang: Lang, today: Day): string =>
   formatDay(day, lang, day.slice(0, 4) === today.slice(0, 4) ? SHORT : { ...SHORT, year: 'numeric' });
 
+/** A date in a table: `29 Dec`, with the year if it is another one. */
+export const formatDate = (day: Day, lang: Lang, today: Day): string =>
+  formatDay(day, lang, { day: 'numeric', month: 'short', ...(day.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) });
+
 export const formatClock = (ms: number, lang: Lang): string =>
   new Date(ms).toLocaleTimeString(localeOf(lang), { hour: '2-digit', minute: '2-digit' });
 

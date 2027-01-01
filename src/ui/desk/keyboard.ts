@@ -1,3 +1,4 @@
+import { firstOfMonth } from '../../core/dates';
 import { focusSoon, isField } from '../dom';
 import { useWindow } from '../hooks';
 import { keyFor, pressed } from '../keys';
@@ -34,6 +35,7 @@ export function useKeyboard(d: Desk, commands: Command[], byKey: { current: bool
     }
     if (key === 'escape') d.dismiss();
     else if (key === 'arrowup' || key === 'arrowdown') { stop(); choose(d, key === 'arrowup' ? -1 : 1); }
+    else if (d.layout === 'month' && (key === 'pageup' || key === 'pagedown')) { stop(); d.setMonth(firstOfMonth(d.month, key === 'pageup' ? -1 : 1)); }
     else if (d.sel && !e.repeat && act(d, d.sel, key, e)) stop();
   });
 }
@@ -54,8 +56,8 @@ function act(d: Desk, t: NonNullable<Desk['sel']>, key: string, e: KeyboardEvent
     if (number < 4) d.do.decide(t, number);
     return number < 4;
   }
-  // Enter on a button presses it. Only the cards of columns open their task instead.
-  if (key === 'enter' && !d.rows && !(e.target instanceof HTMLButtonElement && !e.target.dataset.file)) { d.do.show(t); return true; }
+  // Enter on a button presses it. Only the cards of a calendar or the board open their task instead.
+  if (key === 'enter' && !d.rows && !(e.target instanceof Element && e.target.closest('button:not([data-file])'))) { d.do.open(t); return true; }
   if (key === 'arrowright' && d.rows) {
     d.learned('steps');
     d.select(t.file);
@@ -64,7 +66,7 @@ function act(d: Desk, t: NonNullable<Desk['sel']>, key: string, e: KeyboardEvent
     return true;
   }
   if (key === 'arrowleft') { d.openSteps(undefined); return true; }
-  if (number === undefined) return false;
+  if (number === undefined || d.layout === 'month') return false;
   const column = d.columns[number];
   if (column?.status) d.do.toStatus(t, column.status);
   else if (d.columns.length) { if (column?.day) void d.do.toDay(t, column.day); }

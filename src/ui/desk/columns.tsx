@@ -11,7 +11,7 @@ export function Card({ t }: { t: Task }) {
   const { x } = d;
   const look = ['wcard', d.sel === t && 'sel', d.drag.dragged === t.file && 'held', t.status === 'done' && 'is-done'].filter(Boolean).join(' ');
   return (
-    <button data-file={t.file} class={look} aria-current={d.sel === t} {...d.drag.source({ task: t })} onClick={() => d.select(t.file)} onDblClick={() => d.do.show(t)}>
+    <button data-file={t.file} class={look} aria-current={d.sel === t} {...d.drag.source({ task: t })} onClick={() => d.select(t.file)} onDblClick={() => d.do.open(t)}>
       <span class="name"><Title t={t} important={x.high} /></span>
       <span class="meta">
         <Dot small color={d.color(t.project)} />

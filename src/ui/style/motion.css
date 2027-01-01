@@ -12,7 +12,7 @@ h1, dialog[open]::backdrop { animation: fade .2s; }
 .toast, .help, .cal, .about, .tip { animation: rise .24s var(--soft-out); }
 .coach, .coach .card, .setupstep { animation: rise .35s var(--soft-out); }
 .setupstep h1 { animation: none; }
-dialog[open], .chips > * { animation: pop .2s var(--soft-out); }
+dialog[open], .chips > *, .pop { animation: pop .2s var(--soft-out); }
 .lefttask { animation: drop .25s backwards; }
 .welcome > * { animation: rise .4s var(--soft-out) backwards; }
 .welcome > :nth-child(2) { animation-delay: .05s; }
@@ -25,7 +25,10 @@ dialog[open], .chips > * { animation: pop .2s var(--soft-out); }
 
 /* ---------- changing ---------- */
 .row { transition: background-color .16s, border-color .16s, opacity .25s, box-shadow .12s; }
-.row.held, .wcard.held { opacity: .35; }
+.row.held, .wcard.held, .mtask.held, tr.held { opacity: .35; }
+.entry, .f { transition: border-color .16s, box-shadow .16s; }
+.mday { transition: outline-color .16s; }
+.switch input[type=checkbox], .switch input[type=checkbox]::after { transition: background-color .16s, transform .16s; }
 .wcard, .wcol, .steps, .mark, .options label { transition: border-color .16s, background-color .16s, opacity .16s; }
 nav button, .days button, .btn, .chips button, .calgrid button { transition: background-color .16s, border-color .16s, color .16s, transform .12s; }
 .btn:active, .days button:active, .check:active i { transform: scale(.96); }
@@ -43,6 +46,6 @@ nav button, .days button, .btn, .chips button, .calgrid button { transition: bac
 
 /* ---------- what the practice card talks about ---------- */
 [data-coach=done] .row.sel > .line .check i, [data-coach=steps] .row.sel .tog, [data-coach=new] .entry, [data-coach=undo] .toast, [data-coach=day] .days button:nth-child(2) { animation: ring 1.6s infinite; }
-[data-coach=steps] .tog { border-radius: 10px; }
+[data-coach=steps] .tog { border-radius: 6px; }
 
 :root[data-still] *, :root[data-still] *::before, :root[data-still] *::after, :root[data-still] *::backdrop { animation: none !important; transition: none !important; }

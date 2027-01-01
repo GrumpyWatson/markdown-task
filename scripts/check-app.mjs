@@ -95,6 +95,102 @@ assert.ok(await p.getByText('Settings', { exact: true }).first().isVisible());
 assert.ok(await p.evaluate(() => document.documentElement.hasAttribute('data-still')));
 ok('commands and settings');
 
+// ---------- month, table and clean mode, in English by now ----------
+await p.locator('dialog .btn.main').click();
+const day = (d) => p.locator(`.mday[data-day="${d}"]`);
+await nav('Month');
+assert.equal(await heading(), 'December 2026');
+await day('2026-12-15').locator('.more').click();
+const full = await day('2026-12-15').locator('.mtask').count();
+assert.ok(full > 3);
+await day('2026-12-15').locator('.mtask').first().dragTo(day('2026-12-30'));
+await settle(p);
+assert.equal(await day('2026-12-30').locator('.mtask').count(), 1);
+await p.keyboard.press(`${MOD}+z`);
+await settle(p);
+assert.equal(await day('2026-12-15').locator('.mtask').count(), full);
+await day('2026-12-29').locator('.num').click();
+await settle(p, 50);
+await p.keyboard.type('Dentist');
+await p.keyboard.press('Enter');
+await settle(p);
+assert.match(await day('2026-12-29').innerText(), /Dentist/);
+await p.locator('h1').click();
+await p.keyboard.press('e');
+await settle(p);
+assert.match(await day('2026-12-15').locator('.is-done').last().textContent(), /Dentist/);
+await p.keyboard.press('PageDown');
+await settle(p);
+assert.equal(await heading(), 'January 2027');
+ok('the month: unfold, drag, add, finish');
+
+await nav('Table');
+const heads = () => p.locator('th button span').allInnerTexts();
+const titles = () => p.locator('.tname .name').allTextContents();
+const sorter = p.locator('th[data-column=title] > button');
+const unsorted = await titles();
+await sorter.click();
+const sorted = await titles();
+assert.deepEqual(sorted, [...unsorted].sort(new Intl.Collator('en').compare));
+await sorter.click();
+assert.deepEqual(await titles(), [...sorted].reverse());
+await sorter.click();
+assert.deepEqual(await titles(), unsorted);
+await p.locator('.popbox .btn').click();
+await p.locator('.pop label', { hasText: 'Steps' }).click();
+await p.keyboard.press('e'); // must not finish a task behind the list
+await p.getByLabel('Move forward: Labels').click();
+await p.keyboard.press('Escape');
+assert.deepEqual(await heads(), ['Title', 'Labels', 'Status', 'Priority', 'Day', 'Deadline', 'Steps']);
+assert.deepEqual(await titles(), unsorted);
+await p.locator('th[data-column=due]').dragTo(p.locator('th[data-column=labels]'), { targetPosition: { x: 12, y: 15 } });
+assert.deepEqual((await heads()).slice(0, 3), ['Title', 'Deadline', 'Labels']);
+const grip = await p.locator('th[data-column=labels] .grip').boundingBox();
+const width = async () => (await p.locator('th[data-column=labels]').boundingBox()).width;
+const narrow = await width();
+await p.mouse.move(grip.x + 5, grip.y + 10);
+await p.mouse.down();
+await p.mouse.move(grip.x + 45, grip.y + 10, { steps: 4 });
+await p.mouse.up();
+assert.ok(Math.abs(await width() - narrow - 40) < 3);
+await p.locator('.btn.details').click();
+assert.equal(await p.locator('aside').count(), 0);
+await p.locator('tbody tr').nth(2).click();
+await p.keyboard.press('Enter');
+assert.equal(await p.locator('aside .f').first().inputValue(), unsorted[2]);
+await p.locator('tbody tr').nth(2).locator('.check').click();
+await settle(p);
+await p.locator('.seg button', { hasText: 'Done' }).click();
+assert.ok((await titles()).includes(unsorted[2]));
+ok('the table: sort, choose, move and widen columns');
+
+await p.keyboard.press('?');
+await p.locator('.cmds').waitFor();
+await p.keyboard.type('explanations');
+await p.keyboard.press('Enter');
+await settle(p);
+for (const name of ['Today', 'Inbox', 'Waiting', 'Week', 'Month', 'Table', 'Flows', 'Trash']) {
+  await nav(name);
+  for (const gone of ['.about', '.what', '.hints', '.two-line small']) assert.equal(await p.locator(gone).count(), 0, `${name} ${gone}`);
+}
+await p.keyboard.press('h');
+await p.keyboard.press('n');
+assert.equal(await p.locator('.help').count(), 0);
+await p.keyboard.type('Call #');
+assert.ok(await p.locator('.help button').count());
+await p.locator('.entry input').fill('');
+await p.locator('h1').click();
+ok('clean mode: no explanations, labels still open');
+
+for (const size of [1240, 900, 720]) {
+  await p.setViewportSize({ width: size, height: 700 });
+  for (const name of ['Month', 'Table']) {
+    await nav(name);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} at ${size}`);
+  }
+}
+ok('small windows');
+
 // ---------- a folder that others write to ----------
 const html = readFileSync(at(`dist/${FILE}`));
 const server = createServer((_, answer) => answer.setHeader('content-type', 'text/html').end(html)).listen(0);

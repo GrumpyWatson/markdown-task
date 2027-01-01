@@ -1,38 +1,44 @@
 .app { display: flex; height: 100%; }
 
 /* ---------- sidebar ---------- */
-nav { flex: none; display: flex; flex-direction: column; gap: 2px; width: 216px; padding: 22px 12px 14px; background: var(--side); overflow-y: auto; }
-nav h2 { margin: 24px 14px 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
-nav button { flex: none; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 4px 12px; border: 2px solid transparent; border-radius: 10px; text-align: left; }
-nav button[aria-pressed=true] { background: var(--side-on); font-weight: 600; }
-nav .n { margin-left: auto; color: var(--muted); }
+nav { flex: none; display: flex; flex-direction: column; gap: 2px; width: 216px; padding: 16px 10px 12px; border-right: 1px solid var(--line); background: var(--side); overflow-y: auto; }
+nav h2 { margin: 18px 10px 4px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+nav button { flex: none; display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 4px 10px; border: 1px solid transparent; border-radius: 6px; text-align: left; }
+nav button:hover { background: var(--hover); }
+nav button[aria-pressed=true] { background: var(--side-on); font-weight: 500; }
+nav .icon { color: var(--muted); }
+nav button[aria-pressed=true] .icon { color: inherit; }
+nav .n { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
 nav .addarea { color: var(--muted); }
 nav .foot { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding-top: 16px; }
-nav .foot button { min-height: 38px; font-size: 14px; color: var(--muted); }
+nav .foot button { color: var(--muted); }
+nav .foot button[aria-pressed=true] { color: var(--ink); }
 nav .foot .key { margin-left: auto; }
-nav .foot .warn { color: var(--late); font-weight: 600; }
+nav .foot .warn { color: var(--late); font-weight: 500; }
 nav .foot .new { color: var(--accent); font-weight: 600; }
-.demo { margin: 0 2px 10px; padding: 8px 12px; border: 1.5px dashed var(--field); border-radius: 10px; font-size: 13px; color: var(--muted); }
+.demo { margin: 0 2px 10px; padding: 8px 12px; border: 1px dashed var(--field); border-radius: 6px; font-size: 13px; color: var(--muted); }
 .demo button { display: block; min-height: 0; padding: 2px 0; border: 0; font-size: 13px; color: var(--ink); text-decoration: underline; }
 
 /* ---------- middle ---------- */
-main { flex: 1 1 0; display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px 26px 16px; }
-header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-.about { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 14px; background: var(--soft); }
+main { flex: 1 1 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 22px 24px 14px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; min-height: 34px; }
+.about { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--side); font-size: 13px; color: var(--muted); }
 .about p { flex: 1; }
-.about .btn { flex: none; min-height: 38px; }
+.about .btn { flex: none; min-height: 32px; color: var(--ink); }
 .what { align-self: flex-start; min-height: 24px; margin-top: -12px; padding: 0; }
 
 .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.days button { padding: 9px 12px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); text-align: left; }
+.days button { padding: 9px 12px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--flat); text-align: left; }
+.days button:hover { background: var(--hover); }
+.days b { font-weight: 500; }
 .days button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .days .top { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
-.days .key { min-width: 22px; padding: 0 5px; border-width: 1px 1px 2.5px; border-radius: 5px; font-size: 12px; line-height: 18px; color: var(--muted); }
+.days .key { min-width: 22px; font-weight: 600; line-height: 17px; }
 .days [aria-pressed=true] .key { background: transparent; border-color: currentColor; color: inherit; }
-.bars { display: flex; gap: 3px; height: 5px; margin-top: 8px; }
-.bars i { width: 14px; border-radius: 3px; }
+.bars { display: flex; gap: 3px; height: 4px; margin-top: 8px; }
+.bars i { width: 14px; border-radius: 2px; }
 
-.hints { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.hints { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); }
 .hints button { padding: 0; font: inherit; color: inherit; text-decoration: underline; }
 
 /* a place where something would land if it were dropped now */
@@ -41,10 +47,13 @@ nav button.over, .wcol.over, .steps.over { border-color: var(--accent); }
 
 /* ---------- small screens ---------- */
 @media (max-width: 1080px) {
-  nav { width: 180px; }
-  aside { width: 280px; padding: 22px 16px; }
-  .toast { left: 200px; }
+  nav { width: 184px; }
+  aside { width: 280px; padding: 20px 16px; }
+  .toast { left: 204px; }
 }
 @media (max-width: 860px) {
   aside { display: none; }
 }
+
+/* ---------- without explanations ---------- */
+[data-clean] .days .key, [data-clean] nav .foot .key { display: none; }

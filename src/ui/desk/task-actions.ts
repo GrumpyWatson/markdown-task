@@ -13,7 +13,7 @@ import type { Settings } from '../settings';
 import type { Dialog } from './dialogs';
 import type { Act, Toast } from './use-actions';
 import type { Held } from './use-drag';
-import { type BoardStatus, type View, homeOf } from './views';
+import { type BoardStatus, type Listing, type View, homeOf } from './views';
 
 export interface ActionEnv {
   store: TaskStore; x: Texts; lang: Lang; today: Day; settings: Settings;
@@ -22,7 +22,7 @@ export interface ActionEnv {
   once: (id: string, job: () => Promise<unknown>) => void;
   fmt: (d: Day) => string; bucketName: (b: Bucket) => string;
   view: View; go: (v: View) => void; select: (file: string) => void; openSteps: (file: string | undefined) => void;
-  listing: { list: Task[]; searching: boolean; rows: boolean };
+  listing: Listing;
   setDialog: (d: Dialog | undefined) => void;
   /** the field for the person someone waits for */
   who: { current: HTMLInputElement | null };
@@ -98,6 +98,12 @@ export function taskActions(env: ActionEnv) {
   const remind = (t: Task, at: Moment | undefined) => void act((f) => store.setReminder(t, at, f), at ? `${x.reminded}: ${formatMoment(at, lang)}` : x.reminderGone);
   const setArea = (t: Task, name: string, on: boolean) => void act((f) => store.setArea(t, name, on, f), (on ? x.inArea : x.outOfArea) + name);
   const show = (t: Task) => { go(homeOf(t, today)); select(t.file); };
+  /** From the table the details open beside it, from everywhere else the list the task is in. */
+  const open = (t: Task) => {
+    if (listing.layout !== 'table') { show(t); return; }
+    select(t.file);
+    change({ tableDetails: true });
+  };
 
   // ---------- people who owe something ----------
   const followUpText = (t: Task) => copyText(x.followUpText(t.waitingFor, t.title));
@@ -240,7 +246,7 @@ export function taskActions(env: ActionEnv) {
   };
 
   return {
-    schedule, takeBack, discard, toDay, toggle, wait, cyclePriority, toStatus, remind, setArea, show, chase, copyFollowUp,
+    schedule, takeBack, discard, toDay, toggle, wait, cyclePriority, toStatus, remind, setArea, show, open, chase, copyFollowUp,
     decide, decideLeft, nest, moveBy, drop, removeFlow, saveFlow, startFlow, editFlow, asFlow, decline, accept,
   };
 }

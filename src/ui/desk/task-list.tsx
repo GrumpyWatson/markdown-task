@@ -36,9 +36,9 @@ function GoneFlows() {
   ))}</>;
 }
 
-const emptyText = ({ x, view }: Desk) => ({
+const emptyText = ({ x, view, settings }: Desk) => (settings.clean ? x.emptyTrash : ({
   trash: x.emptyTrash, outside: x.emptyOutside, review: x.emptyReview, area: x.emptyArea, waiting: x.emptyWaiting, project: x.emptyProject,
-} as Partial<Record<typeof view.kind, string>>)[view.kind] ?? x.emptyDay;
+} as Partial<Record<typeof view.kind, string>>)[view.kind] ?? x.emptyDay);
 
 export function TaskList({ glide }: { glide: { current: HTMLDivElement | null } }) {
   const d = useDesk();

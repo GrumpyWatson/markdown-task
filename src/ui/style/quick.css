@@ -3,8 +3,8 @@ html.see-through, html.see-through body { background: transparent; }
 .qwrap { display: flex; flex-direction: column; height: 100%; padding: 6px 36px 54px; }
 .qwrap.up { justify-content: flex-end; padding: 54px 36px 6px; }
 .quick {
-  --track: var(--side);
-  display: flex; flex-direction: column; min-height: 0; max-height: 100%; border: 1px solid var(--line); border-radius: 18px; background: var(--bg);
+  --track: var(--line);
+  display: flex; flex-direction: column; min-height: 0; max-height: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--bg);
   box-shadow: 0 18px 38px -10px rgba(10, 16, 32, .34), 0 3px 10px rgba(10, 16, 32, .12); overflow: hidden;
   /* It grows out of the icon that was clicked: --from is how far that is from the left. */
   transform-origin: var(--from) -8px; transform: scale(.92) translateY(-9px); visibility: hidden; opacity: 0;
@@ -12,7 +12,6 @@ html.see-through, html.see-through body { background: transparent; }
 }
 .up .quick { transform-origin: var(--from) calc(100% + 8px); transform: scale(.92) translateY(9px); }
 .qwrap .quick.open { visibility: visible; opacity: 1; transform: none; transition: transform .4s cubic-bezier(.2, 1.25, .35, 1), opacity .15s, visibility 0s; }
-:root[data-dark] .quick { --track: #30343b; }
 
 /* ---------- the day as a ring ---------- */
 .qday { display: flex; align-items: center; gap: 15px; padding: 16px 18px 10px; }
@@ -27,9 +26,9 @@ html.see-through, html.see-through body { background: transparent; }
 .qentry { flex: none; }
 .quick .entry { padding: 0 18px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .quick .entry input { height: 58px; font-size: 18px; }
-.quick .entry svg { color: var(--accent); }
+.quick .entry label svg { color: var(--accent); }
 .quick .cal { max-width: none; }
-.quick.day .entry { margin: 0 14px 6px; padding: 0 12px; border-radius: 12px; background: var(--side); }
+.quick.day .entry { margin: 0 14px 6px; padding: 0 12px; border-radius: 8px; background: var(--side); }
 .quick.day .entry input { height: 48px; font-size: 16px; }
 .quick.day .help button { background: var(--bg); }
 .quick.input .entry input { height: 70px; font-size: 21px; }

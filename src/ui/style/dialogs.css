@@ -1,10 +1,11 @@
-dialog { width: min(480px, 92vw); max-height: 86vh; padding: 24px; border: 0; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 12px 48px #0005; }
-dialog::backdrop { background: #0007; }
-dialog h2 { margin-bottom: 10px; font-size: 20px; }
+dialog { width: min(480px, 92vw); max-height: 86vh; padding: 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); box-shadow: 0 16px 48px -8px #0000004d; }
+dialog::backdrop { background: #00000080; }
+dialog h2 { margin-bottom: 8px; font-size: 18px; letter-spacing: -.02em; }
 
 /* two versions of a field to choose from */
 .ver { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.ver button { max-height: 240px; padding: 12px; border: 1.5px solid var(--field); border-radius: 12px; text-align: left; vertical-align: top; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
+.ver button { max-height: 240px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; text-align: left; vertical-align: top; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
+.ver button:hover { background: var(--hover); }
 .ver b { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
 
 .problems { margin: 14px 0 0; padding: 0; list-style: none; }
@@ -12,7 +13,7 @@ dialog h2 { margin-bottom: 10px; font-size: 20px; }
 
 /* ---------- commands ---------- */
 .cmds { max-height: 52vh; margin: 12px 0 0; padding: 0; list-style: none; overflow-y: auto; }
-.cmds li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 42px; padding: 4px 12px; border-radius: 10px; cursor: pointer; }
+.cmds li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 36px; padding: 4px 12px; border-radius: 6px; cursor: pointer; }
 .cmds li[aria-selected=true] { background: var(--soft); }
 .cmds li.off > span { opacity: .5; }
 .setkey { flex: none; min-height: 32px; padding: 0 6px; border-radius: 8px; font-size: 13px; color: var(--muted); }
@@ -35,23 +36,23 @@ dialog h2 { margin-bottom: 10px; font-size: 20px; }
 .group summary::after { content: ''; width: 8px; height: 8px; margin: -4px 6px 0 0; border: solid var(--muted); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
 .group[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
 
-.color { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; }
-.color input { width: 44px; height: 32px; padding: 0; border: 0; background: none; }
-.color .btn { min-height: 34px; margin-left: auto; }
+.color { display: flex; align-items: center; gap: 10px; min-height: 38px; }
+.color input { width: 40px; height: 28px; padding: 0; border: 0; background: none; }
+.color .btn { min-height: 32px; margin-left: auto; }
 .area { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .area b { flex: 1; }
-.set .card { padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; }
+.set .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; }
 .set .card p { margin: 4px 0 10px; font-size: 14px; color: var(--muted); }
 .set .card p:last-child { margin: 8px 0 0; }
 .set .card p:empty { display: none; }
 .card .switch + .btn, .card .switch + .switch, .card p + .switch, .card .area + .acts { margin-top: 10px; }
-.warnbox { padding: 10px 12px; border: 1.5px solid var(--late); border-radius: 10px; font-size: 14px; }
-.code { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--soft); font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.warnbox { padding: 10px 12px; border: 1px solid var(--late); border-radius: 6px; font-size: 14px; }
+.code { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--soft); font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
 
 /* ---------- left over ---------- */
 .left { min-width: min(440px, 80vw); outline: 0; }
 .lefthead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.lefttask { display: grid; gap: 3px; margin: 12px 0; padding: 14px 16px; border-radius: 12px; background: var(--side); }
+.lefttask { display: grid; gap: 3px; margin: 12px 0; padding: 14px 16px; border-radius: 8px; background: var(--side); }
 .lefttask b { font-size: 18px; overflow-wrap: anywhere; }
 .lefttask span { font-size: 14px; color: var(--muted); }
 .leftacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }

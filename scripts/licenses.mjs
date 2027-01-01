@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
 
-const FONT = '@fontsource-variable/instrument-sans';
+const FONT = '@fontsource-variable/geist';
 const TARGETS = ['aarch64-apple-darwin', 'x86_64-pc-windows-msvc'];
 const isLicence = (name) => /^(licen[cs]e|copying|copyright|notice|unlicense|ofl)/i.test(name) && !/\.(js|ts|rs|json)$/i.test(name);
 const textsIn = (dir) => readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile() && isLicence(e.name))
@@ -48,7 +48,7 @@ for (const p of all) for (const text of p.texts) owners.set(text, [...(owners.ge
 const silent = all.filter((p) => !p.texts.length);
 const line = '='.repeat(78);
 writeFileSync('THIRD-PARTY.txt', [
-  'Markdown Task contains the following software and the font Instrument Sans.', '',
+  'Markdown Task contains the following software and the font Geist.', '',
   ...all.map((p) => `${label(p)}: ${p.license}`), '',
   ...(silent.length ? ['These come without a licence file of their own. The licence is the one named above:', '', ...silent.map((p) => [label(p), p.url].filter(Boolean).join(', ')), ''] : []),
   ...[...owners].flatMap(([text, names]) => [line, ...names, line, '', text, '']),

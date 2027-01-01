@@ -1,17 +1,18 @@
-.entry { padding: 0 14px; border: 1.5px solid var(--field); border-radius: 12px; background: var(--card); }
-.entry:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.entry label { display: flex; align-items: center; gap: 10px; }
-.entry input { flex: 1; min-width: 0; height: 46px; border: 0; outline: 0; background: transparent; }
+.entry { padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--flat); }
+.entry:focus-within { border-color: var(--box); box-shadow: 0 0 0 3px var(--ring); }
+.entry label { display: flex; align-items: center; gap: 9px; }
+.entry label svg { color: var(--muted); }
+.entry input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; }
 
 /* what was understood */
-.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 11px 26px; }
-.chips button { padding: 4px 10px; border-radius: 8px; background: var(--soft); font-size: 14px; }
-.chips .unclear { border: 1.5px dashed var(--late); background: transparent; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px 25px; }
+.chips button { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--hover); font-size: 13px; }
+.chips .unclear { border: 1px dashed var(--late); background: transparent; }
 
 /* what could be added */
-.help { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 11px 26px; font-size: 14px; color: var(--muted); }
-.help button { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 10px; border: 1.5px solid var(--line); border-radius: 8px; color: var(--muted); }
-.help button:hover, .help .first { border-color: var(--accent); color: var(--ink); }
+.help { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 10px 25px; font-size: 13px; color: var(--muted); }
+.help button { display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+.help button:hover, .help .first { border-color: var(--field); background: var(--hover); color: var(--ink); }
 .help b { color: var(--ink); }
 
 /* ---------- calendar ---------- */
@@ -22,16 +23,16 @@
 .calmonth button { width: 32px; height: 32px; border-radius: 8px; font-size: 18px; }
 .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 8px 0; }
 .calgrid .wd { padding: 4px 0; font-size: 12px; text-align: center; color: var(--muted); }
-.calgrid button { height: 34px; padding: 0; border-radius: 9px; font-size: 14px; }
+.calgrid button { height: 34px; padding: 0; border-radius: 6px; font-size: 14px; }
 .calgrid button:hover, .calmonth button:hover { background: var(--soft); }
 .calgrid .dim { color: var(--muted); }
 .calgrid .now { box-shadow: inset 0 0 0 1.5px var(--field); }
 .calgrid [aria-selected=true] { background: var(--accent); color: var(--accent-ink); }
 
 /* ---------- events of the day ---------- */
-.agenda { flex: none; margin-bottom: 10px; font-size: 15px; }
+.agenda { flex: none; margin-bottom: 10px; font-size: 14px; }
 .evline { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.agenda .grow, button.agenda { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 38px; padding: 0 12px; border-radius: 11px; text-align: left; }
+.agenda .grow, button.agenda { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 38px; padding: 0 12px; border-radius: 6px; text-align: left; }
 .agenda .grow { flex: 1; }
 button.agenda { width: 100%; }
 .agenda .grow:hover, button.agenda:hover { background: var(--side); }

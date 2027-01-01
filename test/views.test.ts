@@ -7,7 +7,7 @@ import { bucketOf, isRinging } from '../src/core/task';
 import { type Scene, type View, homeOf, listing, searchText } from '../src/ui/desk/views';
 import { TODAY, like } from './helpers';
 
-const scene = (tasks: Task[], over: Partial<Scene> = {}): Scene => ({ tasks, today: TODAY, inbox: true, outside: [], weekStart: '2026-12-21', ...over });
+const scene = (tasks: Task[], over: Partial<Scene> = {}): Scene => ({ tasks, today: TODAY, inbox: true, outside: [], weekStart: '2026-12-21', month: '2026-12-01', table: { show: 'open', sort: '', lang: 'en' }, ...over });
 const titles = (view: View, s: Scene, wanted = '') => listing(view, s, wanted).list.map((t) => t.title);
 
 describe('which tasks a view shows', () => {
@@ -41,6 +41,27 @@ describe('which tasks a view shows', () => {
     expect(columns.map((c) => c.items.length)).toEqual([5, 0, 1, 1]);
     expect(rows).toBe(false);
   });
+  it('a day of the month shows three tasks, or two and how many more', () => {
+    const month = (s: Scene, day: string) => listing({ kind: 'month' }, s, '').cells.find((c) => c.day === day)!;
+    const all = scene([...tasks, like('fourth', { scheduled: TODAY })]);
+    expect(month(scene(tasks), TODAY)).toMatchObject({ items: [{ title: 'late' }, { title: 'today' }, { title: 'finished' }], more: 0, unfolded: false });
+    expect(month(all, TODAY)).toMatchObject({ items: [{ title: 'late' }, { title: 'today' }], more: 2, unfolded: false });
+    expect(month({ ...all, unfolded: TODAY }, TODAY)).toMatchObject({ items: { length: 4 }, more: 0, unfolded: true });
+  });
+  it('the month keeps finished tasks on the day they were ticked off', () => {
+    const { cells, list, rows, layout } = listing({ kind: 'month' }, scene(tasks), '');
+    expect(cells).toHaveLength(35);
+    expect(cells.find((c) => c.day === '2026-12-02')!.items.map((t) => t.title)).toEqual(['older']);
+    expect(list.map((t) => t.title)).not.toContain('deleted');
+    expect({ rows, layout }).toEqual({ rows: false, layout: 'month' });
+  });
+  it('the table shows open, finished or all tasks, and never deleted ones', () => {
+    const table = (show: 'open' | 'done' | 'all', sort = '') => titles({ kind: 'table' }, scene(tasks, { table: { show, sort, lang: 'en' } }));
+    expect(table('open')).toEqual(['late', 'today', 'thursday', 'undated', 'asked', 'new', 'finished', 'labelled']);
+    expect(table('done')).toEqual(['finished', 'older']);
+    expect(table('all')).toHaveLength(9);
+    expect(table('done', 'title:down')).toEqual(['older', 'finished']);
+  });
   it('searching looks at every open task, from two letters on', () => {
     expect(listing({ kind: 'week' }, scene(tasks), 'la')).toMatchObject({ searching: true, rows: true, columns: [], list: [{ title: 'late' }, { title: 'labelled' }] });
     expect(titles({ kind: 'waiting' }, scene(tasks), 'l')).toEqual(['asked']);
@@ -49,6 +70,7 @@ describe('which tasks a view shows', () => {
   });
   it('every open task has a home where it is shown', () => {
     for (const t of tasks.filter((t) => ['open', 'waiting'].includes(t.status) && !t.needsReview)) expect(titles(homeOf(t, TODAY), scene(tasks))).toContain(t.title);
+    expect(homeOf(like('old', { status: 'done', completedDate: '2026-12-02' }), TODAY)).toEqual({ kind: 'trash', done: true });
   });
 });
 

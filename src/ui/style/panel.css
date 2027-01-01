@@ -1,4 +1,4 @@
-aside { flex: none; display: flex; flex-direction: column; gap: 14px; width: 336px; padding: 26px 22px; border-left: 1.5px solid var(--line); overflow-y: auto; }
+aside { flex: none; display: flex; flex-direction: column; gap: 14px; width: 328px; padding: 22px 20px; border-left: 1px solid var(--line); overflow-y: auto; }
 /* leaves space for the practice card */
 aside.room { padding-bottom: 230px; }
 .addline { align-self: end; min-height: 40px; text-align: left; }
@@ -10,9 +10,8 @@ aside.room { padding-bottom: 230px; }
 
 /* ---------- suggestions and offers ---------- */
 .tips { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
-.tip { padding: 14px 16px; border-radius: 14px; background: var(--soft); }
+.tip { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--flat); }
 .tip b { display: block; overflow-wrap: anywhere; }
 .tip p { margin: 3px 0 10px; }
-.tip .btn { min-height: 38px; padding: 0 14px; }
-.tip .plain { min-height: 38px; padding: 0 12px; }
+.tip .btn, .tip .plain { min-height: 32px; padding: 0 12px; }
 .offer small { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }

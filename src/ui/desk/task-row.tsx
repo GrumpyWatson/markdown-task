@@ -49,7 +49,7 @@ function Decisions({ t }: { t: Task }) {
   const d = useDesk();
   return (
     <div class="ask">{t.notes && <p>{t.notes}</p>}
-      <div>{d.x.decide.map((name, i) => <button key={name} class="btn two-line" onClick={single(() => d.do.decide(t, i))}>{name}<small>{d.x.decideWhat[i]}</small></button>)}</div>
+      <div>{d.x.decide.map((name, i) => <button key={name} class="btn two-line" onClick={single(() => d.do.decide(t, i))}>{name}{!d.settings.clean && <small>{d.x.decideWhat[i]}</small>}</button>)}</div>
     </div>
   );
 }

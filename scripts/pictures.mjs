@@ -3,7 +3,7 @@ import { TODAY, at, browser, open, page, settle, shell, taskFile } from './brows
 
 async function samples(colorScheme) {
   const p = await open({ locale: 'en-GB', colorScheme, deviceScaleFactor: 2 });
-  await p.addInitScript(() => localStorage.getItem('markdown-task') ?? localStorage.setItem('markdown-task', JSON.stringify({ lang: 'en', practised: true, read: ['week'] })));
+  await p.addInitScript(() => localStorage.getItem('markdown-task') ?? localStorage.setItem('markdown-task', JSON.stringify({ lang: 'en', practised: true, read: ['week', 'month', 'table'], known: { steps: 3, done: 3, day: 3 } })));
   await p.goto(page('Markdown Task Test.html'));
   await p.locator('.welcome .btn.main').click();
   await p.locator('.row').first().waitFor();
@@ -20,9 +20,17 @@ for (const look of ['light', 'dark']) {
   await settle(p);
   await shoot(p, `main-${look}`);
   if (look === 'dark') continue;
-  await p.locator('nav button', { hasText: 'Week' }).click();
-  await settle(p);
-  await shoot(p, 'week');
+  for (const name of ['Week', 'Month', 'Table']) {
+    await p.locator('nav button', { hasText: name }).click();
+    if (name === 'Table') {
+      await p.locator('.btn.details').click();
+      await p.locator('.popbox .btn').click();
+      await p.locator('.pop label', { hasText: 'Steps' }).click();
+    }
+    await settle(p);
+    await shoot(p, name.toLowerCase());
+  }
+  await p.keyboard.press('Escape');
   await p.keyboard.press('h');
   await p.keyboard.press('n');
   await p.keyboard.type('Call Kim about the offer by Friday 2pm #cust !');

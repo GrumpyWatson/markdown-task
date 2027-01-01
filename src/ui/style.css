@@ -5,6 +5,8 @@
 @import './style/entry.css';
 @import './style/tasks.css';
 @import './style/columns.css';
+@import './style/month.css';
+@import './style/table.css';
 @import './style/panel.css';
 @import './style/dialogs.css';
 @import './style/notices.css';

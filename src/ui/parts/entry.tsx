@@ -47,10 +47,12 @@ interface EntryProps {
   inputRef: { current: HTMLInputElement | null };
   /** in the small window the help waits until something is typed */
   small?: boolean;
+  /** without the examples; labels, people and the calendar still open */
+  clean?: boolean;
 }
 
 /** One sentence becomes a task. The help below shows what can be written. */
-export function Entry({ x, lang, today, projects, people, areas, color, draft, setDraft, submit, inputRef, small = false }: EntryProps) {
+export function Entry({ x, lang, today, projects, people, areas, color, draft, setDraft, submit, inputRef, small = false, clean = false }: EntryProps) {
   /** words that the user does not want to be understood */
   const [ignored, setIgnored] = useState<string[]>([]);
   /** a label that does not exist yet but is wanted */
@@ -151,7 +153,7 @@ export function Entry({ x, lang, today, projects, people, areas, color, draft, s
     <div class="entry">
       <label>
         <Plus />
-        <input ref={inputRef} value={draft.text} aria-label={x.newTask} placeholder={small ? x.quickTask : x.newTask} autocomplete="off" spellcheck={false}
+        <input ref={inputRef} value={draft.text} aria-label={x.newTask} placeholder={small ? x.quickTask : clean ? x.newTaskShort : x.newTask} autocomplete="off" spellcheck={false}
           aria-controls={picking ? 'calendar' : undefined} aria-activedescendant={picking ? `day-${cursor}` : undefined}
           onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onInput={(e) => setText(e.currentTarget.value)} onPaste={onPaste} onKeyDown={onKeyDown} />
       </label>
@@ -161,7 +163,7 @@ export function Entry({ x, lang, today, projects, people, areas, color, draft, s
           {draft.notes && <button aria-label={x.dropNotes} title={x.dropNotes} onClick={() => { setDraft((d) => ({ ...d, notes: '' })); focus(); }}>{x.notesWith(draft.notes.split('\n').length)} ✕</button>}
         </div>
       )}
-      {(small ? !!draft.text : focused) && (
+      {(small ? !!draft.text : focused) && (!clean || picking || !!tag) && (
         // Clicks in here must not take the focus out of the field.
         <div onMouseDown={(e) => e.preventDefault()}>
           {picking ? <DayPicker x={x} lang={lang} today={today} kind={kind} setKind={setKind} cursor={cursor} setCursor={setCursor} pick={pick} /> : offers ?? help}

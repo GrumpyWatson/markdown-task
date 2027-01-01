@@ -1,4 +1,4 @@
-.welcome { display: flex; flex-direction: column; gap: 12px; width: min(440px, 90vw); margin: auto; }
+.welcome { display: flex; flex-direction: column; gap: 12px; width: min(420px, 90vw); margin: auto; }
 .welcome .btn { width: 100%; }
 .welcome .small { margin: -4px 0 8px; }
 
@@ -8,6 +8,6 @@
 .setupstep > .picked { font-weight: 600; color: var(--ink); }
 .setupnav { display: flex; justify-content: space-between; }
 .options { display: flex; flex-direction: column; gap: 10px; }
-.set .options label { flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 15px; color: var(--ink); cursor: pointer; }
+.set .options label { flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; font-weight: 400; color: var(--ink); cursor: pointer; }
 .set .options .on { background: var(--soft); border-color: var(--accent); }
 .options input { width: 18px; height: 18px; accent-color: var(--accent); }

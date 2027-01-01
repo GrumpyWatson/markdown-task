@@ -26,6 +26,19 @@ export const weekday = (day: Day): number => toUtc(day).getUTCDay();
 export const isWeekend = (day: Day): boolean => weekday(day) % 6 === 0;
 export const monday = (day: Day): Day => addDays(day, -((weekday(day) + 6) % 7));
 
+/** The first of the month `n` months away. */
+export function firstOfMonth(day: Day, n = 0): Day {
+  const d = toUtc(`${day.slice(0, 7)}-01`);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return fromUtc(d);
+}
+/** Every day of the weeks a month touches, from a Monday to a Sunday. */
+export function monthDays(day: Day): Day[] {
+  const start = monday(firstOfMonth(day));
+  const weeks = Math.ceil(daysBetween(start, firstOfMonth(day, 1)) / 7);
+  return Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i));
+}
+
 /** Today and the three working days after it. */
 export function stripDays(today: Day): Day[] {
   const days = [today];

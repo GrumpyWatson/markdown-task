@@ -1,8 +1,8 @@
 import { createContext } from 'preact';
 import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Surroundings } from '../../core/brain-folder';
-import { type Day, addDays, isWeekend, moment, monday, stripDays } from '../../core/dates';
-import { newFromEntry } from '../../core/quick-entry';
+import { type Day, addDays, firstOfMonth, isWeekend, moment, monday, stripDays } from '../../core/dates';
+import { newFromEntry, parseQuickEntry, withDate } from '../../core/quick-entry';
 import type { TaskStore } from '../../core/store';
 import { isChasing, isLeftOver, suggest } from '../../core/suggest';
 import { type Bucket, type Task, compareTasks, hasLabel, isOpen, isRinging, linkName } from '../../core/task';
@@ -54,7 +54,7 @@ function useLearning({ settings, change }: DeskProps, demo: boolean, byKey: { cu
     if (times >= ENOUGH) return undefined;
     const withKey = byKey.current;
     change((s) => ({ known: { ...s.known, [skill]: withKey ? ENOUGH : times + 1 } }));
-    return !withKey && settings.keyTips && lesson === undefined ? skillKey(settings.keys, skill) || undefined : undefined;
+    return !withKey && settings.keyTips && !settings.clean && lesson === undefined ? skillKey(settings.keys, skill) || undefined : undefined;
   };
   return { lesson, learned, endLesson: () => setLesson(undefined) };
 }
@@ -75,6 +75,9 @@ export function useDeskState(props: DeskProps) {
   // ---------- what is open ----------
   const [view, setView] = useState<View>({ kind: 'day', day: today });
   const [weekStart, setWeekStart] = useState(() => monday(isWeekend(today) ? addDays(today, 2) : today));
+  const [month, setMonth] = useState(() => firstOfMonth(today));
+  /** the day of the month that shows all of its tasks */
+  const [unfolded, setUnfolded] = useState<Day>();
   const [dialog, setDialog] = useState<Dialog>();
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [selected, select] = useState<string>();
@@ -110,7 +113,7 @@ export function useDeskState(props: DeskProps) {
   const deleted = [...tasks.filter((t) => t.status === 'cancelled').map((t) => t.file), ...store.goneFlows.map((f) => f.file!)];
 
   // ---------- what is on screen ----------
-  const scene: Scene = { tasks, today, inbox: has.review, outside, weekStart };
+  const scene: Scene = { tasks, today, inbox: has.review, outside, weekStart, month, unfolded, table: { show: settings.tableShow, sort: settings.tableSort, lang } };
   const shown = listing(view, scene, searchText(view, draft.text, { projects, people, areas: settings.own, today }));
   const { list, rows } = shown;
   // While someone is typing in the details they must not switch to another task.
@@ -143,6 +146,12 @@ export function useDeskState(props: DeskProps) {
       setView({ kind: 'waiting' });
       if (!t.waitingFor) focusSoon(() => who.current, 60);
     } else if (['day', 'review', 'trash'].includes(view.kind)) setView(homeOf(t, today));
+  };
+
+  /** Starts a new task for a day of the month. */
+  const addOn = (day: Day) => {
+    setDraft({ text: `${withDate('', parseQuickEntry('', projects, today), 'scheduled', day, lang)} `, notes: '' });
+    focusSoon(() => input.current, 0);
   };
 
   // ---------- without a click ----------
@@ -179,7 +188,7 @@ export function useDeskState(props: DeskProps) {
 
   const agendaDay = view.kind === 'day' && view.day !== 'later' ? view.day : undefined;
   const events = useEvents(settings, agendaDay);
-  const [offer, closeOffer] = useOffer(settings.tips && settings.setup && lesson === undefined && view.kind === 'day' && !demo, today, settings);
+  const [offer, closeOffer] = useOffer(settings.tips && !settings.clean && settings.setup && lesson === undefined && view.kind === 'day' && !demo, today, settings);
   const answerOffer = (o: Offer, patch: Partial<Settings> = {}) => { change((s) => ({ ...patch, offered: unique([...s.offered, o]) })); closeOffer(); };
   const takeOffer = async (o: Offer) => {
     try { const patch = await ACCEPT[o](); say(x.offerOn); answerOffer(o, patch); }
@@ -196,10 +205,10 @@ export function useDeskState(props: DeskProps) {
     color: (label?: string) => shownColor(label, settings.colors, projects, dark),
     /** the key of a command as it is shown, empty if it has none */
     key: (id: string) => keyText(keyFor(settings.keys, id)),
-    view, setView, go, weekStart, setWeekStart, dialog, setDialog, draft, setDraft, input, who, editing,
+    view, setView, go, weekStart, setWeekStart, month, setMonth, setUnfolded, dialog, setDialog, draft, setDraft, input, who, editing,
     ...shown, sel, select, selected, opened, openSteps, above,
     tasks, active, waiting, review, left, ringing, chasing, deleted, outside, markSeen, projects, usedProjects, people, flows, hiddenFlows,
-    act, undo, say, toast: actions.toast, dismiss: actions.dismiss, once, add, do: doing, drag, purge,
+    act, undo, say, toast: actions.toast, dismiss: actions.dismiss, once, add, addOn, do: doing, drag, purge,
     lesson, learned, endLesson, byKey, offline, update, checkUpdate, showUpdates,
     showCommands: () => { learned('commands'); setDialog({ kind: 'commands' }); },
     agendaDay, events, offer, answerOffer, takeOffer, tips,

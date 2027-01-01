@@ -5,8 +5,8 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
-const LATEST: &str = "https://api.github.com/repos/jnbp/markdown-task/releases/latest";
-const PAGE: &str = "https://github.com/jnbp/markdown-task/releases";
+const LATEST: &str = "https://api.github.com/repos/GrumpyWatson/markdown-task/releases/latest";
+const PAGE: &str = "https://github.com/GrumpyWatson/markdown-task/releases";
 
 #[derive(Serialize)]
 pub struct Update {

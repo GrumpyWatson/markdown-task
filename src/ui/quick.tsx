@@ -203,7 +203,7 @@ export function Quick() {
     <Ringing x={x} lang={lang} tasks={ringing} done={toggle} remind={remind} />
     <Chasing x={x} tasks={chasing} today={today} limit={1} actions={chase} />
     <div class="in qentry" style={style(1)} onKeyDown={fold}>
-      <Entry x={x} lang={lang} today={today} projects={projects} people={people} areas={areas} color={color} draft={draft}
+      <Entry x={x} lang={lang} today={today} projects={projects} people={people} areas={areas} color={color} clean={settings.clean} draft={draft}
         setDraft={(d) => { setDraft(d); setMessage(''); }} submit={(r) => void add(r)} inputRef={input} small />
     </div>
     {look === 'slim' && <div class="qhead in" style={style(2)}><span>{x.today}</span><span>{left ? x.openCount(left) : ''}</span></div>}

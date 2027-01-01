@@ -53,6 +53,18 @@ Drag a task to another day or press <kbd>1</kbd> to <kbd>5</kbd>. At the end, th
 <kbd>?</kbd> shows every command. Click a key to change it.
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/month.png" alt="The month as a calendar, with the tasks on their days">
+<h3>The whole month</h3>
+Drag tasks between days and weeks. Click the number of a day to add a task there.
+</td>
+<td width="50%" valign="top">
+<img src="docs/table.png" alt="All tasks as a table, with the list of columns open">
+<h3>A table with your columns</h3>
+Status, labels, deadline, steps and more. Choose, order and widen the columns, and sort by any of them.
+</td>
+</tr>
 </table>
 
 | | |
@@ -63,6 +75,7 @@ Drag a task to another day or press <kbd>1</kbd> to <kbd>5</kbd>. At the end, th
 | **Events of the day** | from the calendar of your Mac, only read, off at first |
 | **Raycast** | five commands, installed from the settings |
 | **Your AI** | a local MCP server, off at first. It may read, suggest, or do everything, as you choose |
+| **Clean mode** | Settings → Appearance hides explanations, examples and key hints |
 | **Only what you need** | every area can be switched off or renamed. Light and dark, English and German |
 
 ## Install
@@ -108,4 +121,4 @@ Deleting a task keeps its file. Only the trash of the app lets it go, by hand or
 
 ## Licence
 
-[MIT](LICENSE). [THIRD-PARTY.txt](THIRD-PARTY.txt) lists the other open source software in the app and the font. The tasks in the pictures are invented.
+[MIT](LICENSE). [THIRD-PARTY.txt](THIRD-PARTY.txt) lists the other open source software in the app and the font Geist. The tasks in the pictures are invented.

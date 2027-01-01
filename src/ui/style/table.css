@@ -1,0 +1,60 @@
+.tablebox { flex: 1 1 0; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tablebox table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.none { padding: 28px 16px; text-align: center; }
+
+/* ---------- headings ---------- */
+th { position: sticky; top: 0; z-index: 2; height: 38px; padding: 0; border-bottom: 1px solid var(--line); background: var(--side); font-weight: 500; text-align: left; }
+th > button { display: flex; align-items: center; gap: 5px; width: 100%; height: 37px; padding: 0 10px; font-size: 13px; font-weight: 500; text-align: left; color: var(--muted); }
+th > button:hover, th:not([aria-sort=none]) > button { color: var(--ink); }
+th > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+th .icon { opacity: .45; }
+th:not([aria-sort=none]) .icon { opacity: 1; }
+th[data-column=title] > button { padding-left: 38px; }
+/* where a dragged column would go */
+th.before { box-shadow: inset 2px 0 0 var(--accent); }
+th.after { box-shadow: inset -2px 0 0 var(--accent); }
+.grip { position: absolute; top: 0; right: 0; width: 9px; height: 100%; cursor: col-resize; touch-action: none; }
+.grip::after { content: ''; position: absolute; top: 10px; right: 0; bottom: 10px; width: 1px; background: var(--line); }
+.grip:hover::after { top: 0; bottom: 0; width: 2px; background: var(--accent); }
+
+/* ---------- rows ---------- */
+tbody tr { cursor: default; scroll-margin-top: 38px; }
+td { height: 42px; padding: 0 10px; border-bottom: 1px solid var(--row-line); font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+td[data-column=title] { padding-left: 2px; }
+tr:hover td { background: var(--hover); }
+tr.sel td { background: var(--soft); }
+tr.is-done td:not([data-column=title]), tr.is-done .name { color: var(--muted); }
+tr.is-done .name { text-decoration: line-through; }
+.tname { display: flex; align-items: center; min-width: 0; }
+.tname .name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: var(--side-on); font-size: 12px; font-weight: 500; vertical-align: middle; }
+.badge + .badge { margin-left: 5px; }
+.badge.line, .badge[data-status=open] { background: transparent; border-color: var(--line); }
+.badge.late { background: transparent; border-color: currentColor; }
+.badge[data-status=in-progress] { background: var(--accent); color: var(--accent-ink); }
+.badge[data-status=waiting] { background: color-mix(in srgb, var(--wait) 14%, transparent); color: var(--wait); }
+.badge[data-status=done] { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+tr.sel .badge { border-color: var(--field); }
+.prio { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.prio .icon, .prio.normal, .prio.low { color: var(--muted); }
+.prio.high .icon { color: var(--late); }
+
+/* ---------- beside the title ---------- */
+.count { margin-right: 6px; font-size: 13px; white-space: nowrap; }
+.btn.details[aria-pressed=true] { background: var(--side-on); }
+.popbox { position: relative; }
+.pop {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 6; width: 252px; max-height: min(460px, 70vh); padding: 5px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--float); overflow-y: auto; transform-origin: 100% 0;
+}
+.pop ul { margin: 0; padding: 0; list-style: none; }
+.pop li { display: flex; align-items: center; height: 32px; border-radius: 5px; }
+.pop li:hover { background: var(--hover); }
+.pop label { flex: 1; display: flex; align-items: center; gap: 9px; height: 100%; padding-left: 8px; cursor: pointer; }
+.pop input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+.pop li span { display: flex; padding-right: 3px; }
+.pop li button { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 5px; color: var(--muted); }
+.pop li button:hover:not(:disabled) { background: var(--side-on); color: var(--ink); }
+.pop li button:disabled { opacity: .3; cursor: default; }
+.pop > .link { display: block; width: 100%; margin-top: 4px; padding: 5px 8px; border-top: 1px solid var(--line); font-size: 13px; text-align: left; }
