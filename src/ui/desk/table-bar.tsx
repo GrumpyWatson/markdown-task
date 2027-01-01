@@ -57,13 +57,13 @@ function ColumnPicker() {
 
 /** What stands beside the title of the table. */
 export function TableBar() {
-  const { x, settings, change, list } = useDesk();
+  const { x, settings, change, list, panel } = useDesk();
   return (
     <span class="weeknav">
       <span class="muted count">{x.recapCount(list.length)}</span>
       <span class="seg">{TABLE_SHOWS.map((show) => <button key={show} aria-pressed={settings.tableShow === show} onClick={() => change({ tableShow: show })}>{x.tableShow[show]}</button>)}</span>
       <ColumnPicker />
-      <button class="btn details" aria-pressed={settings.tableDetails} onClick={() => change((s) => ({ tableDetails: !s.tableDetails }))}><Icon name="details" />{x.detailsButton}</button>
+      <button class="btn details" aria-pressed={panel.open} onClick={panel.toggle}><Icon name="details" />{x.detailsButton}</button>
     </span>
   );
 }

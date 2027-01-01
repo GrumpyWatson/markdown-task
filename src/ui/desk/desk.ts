@@ -121,9 +121,23 @@ export function useDeskState(props: DeskProps) {
   useEffect(() => { if (sel && sel.file !== selected) select(sel.file); }, [sel?.file]);
   const above = sel && rows && view.kind !== 'review' ? list[list.indexOf(sel) - 1] : undefined;
 
+  // ---------- the columns at the sides ----------
+  const inTable = shown.layout === 'table';
+  /** What is being typed there is saved when the field loses the focus, so that comes first. */
+  const fold = (patch: (s: Settings) => Partial<Settings>) => { (document.activeElement as HTMLElement | null)?.blur(); change(patch); };
+  const toggleSidebar = () => fold((s) => ({ sideLeft: !s.sideLeft }));
+  /** The table remembers on its own whether the details are open. */
+  const panel = {
+    fits: rows || inTable,
+    open: inTable ? settings.tableDetails : rows && settings.sideRight,
+    toggle: () => fold((s) => (inTable ? { tableDetails: !s.tableDetails } : { sideRight: !s.sideRight })),
+    /** for everything that continues in the details */
+    show: () => change(inTable ? { sideRight: true, tableDetails: true } : { sideRight: true }),
+  };
+
   const drag = useDrag();
   const once = useOnce();
-  const env = { store, x, lang, today, settings, change, act, undo, say, dismiss: actions.dismiss, once, fmt, bucketName, view, go, select, openSteps, listing: shown, setDialog, who, input };
+  const env = { store, x, lang, today, settings, change, act, undo, say, dismiss: actions.dismiss, once, fmt, bucketName, view, go, select, openSteps, listing: shown, setDialog, who, input, showPanel: panel.show };
   const doing = taskActions(env);
 
   /** A new task belongs to the list on screen, unless the sentence says otherwise. */
@@ -144,7 +158,7 @@ export function useDeskState(props: DeskProps) {
     if (t.needsReview && has.review) setView({ kind: 'review' });
     else if (t.status === 'waiting') {
       setView({ kind: 'waiting' });
-      if (!t.waitingFor) focusSoon(() => who.current, 60);
+      if (!t.waitingFor) { panel.show(); focusSoon(() => who.current, 60); }
     } else if (['day', 'review', 'trash'].includes(view.kind)) setView(homeOf(t, today));
   };
 
@@ -208,7 +222,7 @@ export function useDeskState(props: DeskProps) {
     view, setView, go, weekStart, setWeekStart, month, setMonth, setUnfolded, dialog, setDialog, draft, setDraft, input, who, editing,
     ...shown, sel, select, selected, opened, openSteps, above,
     tasks, active, waiting, review, left, ringing, chasing, deleted, outside, markSeen, projects, usedProjects, people, flows, hiddenFlows,
-    act, undo, say, toast: actions.toast, dismiss: actions.dismiss, once, add, addOn, do: doing, drag, purge,
+    act, undo, say, toast: actions.toast, dismiss: actions.dismiss, once, add, addOn, do: doing, drag, purge, panel, toggleSidebar,
     lesson, learned, endLesson, byKey, offline, update, checkUpdate, showUpdates,
     showCommands: () => { learned('commands'); setDialog({ kind: 'commands' }); },
     agendaDay, events, offer, answerOffer, takeOffer, tips,

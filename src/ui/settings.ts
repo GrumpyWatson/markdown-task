@@ -22,6 +22,9 @@ export interface Settings {
   animations: boolean;
   /** without explanations, examples and key hints */
   clean: boolean;
+  /** the sidebar and the details of a list are folded out */
+  sideLeft: boolean;
+  sideRight: boolean;
   /** how much the sidebar shows; `areas` has what was switched by hand */
   scope: Scope;
   areas: Partial<Record<Area, boolean>>;
@@ -75,7 +78,7 @@ export interface Settings {
 }
 
 const defaults = (): Settings => ({
-  look: 'system', lang: navigator.language.startsWith('de') ? 'de' : 'en', colors: {}, animations: true, clean: false,
+  look: 'system', lang: navigator.language.startsWith('de') ? 'de' : 'en', colors: {}, animations: true, clean: false, sideLeft: true, sideRight: true,
   scope: 'all', areas: {}, names: {}, own: [], keys: {}, keyTips: true, tips: true, declined: [], known: {}, practised: false, read: [], offered: [],
   remindAt: '', morning: true, followUp: 3, calendar: false, calendarsOff: [], purgeDays: 0, purgeFor: '',
   table: [], tableWidths: {}, tableSort: '', tableShow: 'open', tableDetails: true,
@@ -100,7 +103,7 @@ const listOf = (check: Check): Check => (v) => Array.isArray(v) && v.every(check
 const mapOf = (check: Check): Check => (v) => typeof v === 'object' && v !== null && !Array.isArray(v) && Object.values(v).every(check);
 
 const CHECKS: Record<keyof Settings, Check> = {
-  look: oneOf(LOOKS), lang: oneOf(['de', 'en']), accent: isColor, colors: mapOf(isColor), animations: isFlag, clean: isFlag,
+  look: oneOf(LOOKS), lang: oneOf(['de', 'en']), accent: isColor, colors: mapOf(isColor), animations: isFlag, clean: isFlag, sideLeft: isFlag, sideRight: isFlag,
   scope: oneOf(SCOPES), areas: mapOf(isFlag), names: mapOf(isText), own: listOf(isText), keys: mapOf(isText), keyTips: isFlag, tips: isFlag,
   declined: listOf(isText), known: mapOf((v) => typeof v === 'number'), practised: isFlag, read: listOf(isText), offered: listOf(isText),
   remindAt: (v) => v === '' || (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)),

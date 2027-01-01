@@ -26,10 +26,10 @@ export function DeskWindow(props: DeskProps) {
   const endLesson = () => { d.endLesson(); d.change({ practised: true }); d.session.back?.(); };
   return (
     <DeskContext.Provider value={d}>
-      <div class="app">
-        <Sidebar />
+      <div class={d.settings.sideLeft ? 'app' : 'app wide'}>
+        {d.settings.sideLeft && <Sidebar />}
         <Middle />
-        {(d.rows || (d.layout === 'table' && d.settings.tableDetails)) && <SidePanel />}
+        {d.panel.open && <SidePanel />}
         {d.toast && <Notice x={d.x} toast={d.toast} />}
         {d.lesson !== undefined && !d.dialog && <Coach x={d.x} own={d.settings.keys} step={d.lesson} stop={endLesson} />}
         <Dialogs commands={commands} />

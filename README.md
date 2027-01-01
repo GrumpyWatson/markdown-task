@@ -75,7 +75,8 @@ Status, labels, deadline, steps and more. Choose, order and widen the columns, a
 | **Events of the day** | from the calendar of your Mac, only read, off at first |
 | **Raycast** | five commands, installed from the settings |
 | **Your AI** | a local MCP server, off at first. It may read, suggest, or do everything, as you choose |
-| **Clean mode** | Settings → Appearance hides explanations, examples and key hints |
+| **Clean mode** | Settings → Appearance hides explanations, examples, key hints and the entry for all commands |
+| **Room for the tasks** | <kbd>⌘</kbd> <kbd>B</kbd> folds the sidebar in, <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>B</kbd> the details |
 | **Only what you need** | every area can be switched off or renamed. Light and dark, English and German |
 
 ## Install

@@ -6,7 +6,7 @@ export const mac = /Mac/.test(navigator.platform);
 
 export type KeyMap = Record<string, string>;
 /** What has a key from the start. Every other command can be given one. */
-export const DEFAULT_KEYS: KeyMap = { new: 'n', done: 'e', wait: 'w', nest: 'u', prio: 'p', remind: 'r', progress: 'a', 'go:day': 'h', commands: '?' };
+export const DEFAULT_KEYS: KeyMap = { new: 'n', done: 'e', wait: 'w', nest: 'u', prio: 'p', remind: 'r', progress: 'a', 'go:day': 'h', commands: '?', sideLeft: 'mod+b', sideRight: 'mod+shift+b' };
 
 export const keyFor = (own: KeyMap, id: string): string => own[id] ?? DEFAULT_KEYS[id] ?? '';
 

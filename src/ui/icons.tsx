@@ -26,6 +26,7 @@ const DRAWINGS = {
   add: 'M8 3.5v9M3.5 8h9',
   // the table
   columns: 'M2.5 3.5h11v9h-11zM6 3.5v9M10 3.5v9',
+  sidebar: 'M2.5 3.5h11v9h-11zM6.5 3.5v9',
   details: 'M2.5 3.5h11v9h-11zM9.5 3.5v9',
   up: 'M4.5 9.8 8 6.3l3.5 3.5',
   down: 'M4.5 6.3 8 9.8l3.5-3.5',

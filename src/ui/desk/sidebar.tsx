@@ -58,7 +58,7 @@ export function Sidebar() {
         {d.store.problems.length > 0 && <button class="warn" onClick={() => d.setDialog({ kind: 'problems' })}>{x.problems(d.store.problems.length)}</button>}
         {!has.waiting && d.waiting.length > 0 && <button onClick={() => go({ kind: 'waiting' })}>{x.hiddenIn(d.waiting.length, x.waiting)}</button>}
         <Item name={x.trash} icon="trash" to={{ kind: 'trash', done: false }} on={view.kind === 'trash'} />
-        <button onClick={d.showCommands}><Icon name="commands" />{x.allCommands}{d.key('commands') && <Key>{d.key('commands')}</Key>}</button>
+        {!d.settings.clean && <button onClick={d.showCommands}><Icon name="commands" />{x.allCommands}{d.key('commands') && <Key>{d.key('commands')}</Key>}</button>}
         <button onClick={() => d.setDialog({ kind: 'settings' })}><Icon name="settings" />{x.settings}</button>
       </div>
     </nav>

@@ -42,6 +42,7 @@ await p.locator('h1').click();
 ok('a date from the calendar');
 
 await p.keyboard.press('h');
+await settle(p); // rows that leave are still drawn for a moment
 const before = await names();
 await p.locator('.row').first().locator('.pick').click();
 await p.keyboard.press('Alt+ArrowDown');
@@ -173,6 +174,11 @@ for (const name of ['Today', 'Inbox', 'Waiting', 'Week', 'Month', 'Table', 'Flow
   await nav(name);
   for (const gone of ['.about', '.what', '.hints', '.two-line small']) assert.equal(await p.locator(gone).count(), 0, `${name} ${gone}`);
 }
+assert.equal(await p.locator('nav .foot button', { hasText: 'All commands' }).count(), 0);
+await p.keyboard.press('?');
+await p.locator('.cmds').waitFor();
+await p.keyboard.press('Escape');
+await p.locator('dialog').waitFor({ state: 'detached' });
 await p.keyboard.press('h');
 await p.keyboard.press('n');
 assert.equal(await p.locator('.help').count(), 0);
@@ -181,6 +187,40 @@ assert.ok(await p.locator('.help button').count());
 await p.locator('.entry input').fill('');
 await p.locator('h1').click();
 ok('clean mode: no explanations, labels still open');
+
+// ---------- folding the sides ----------
+const seen = async () => [await p.locator('nav').count(), await p.locator('aside').count()];
+await nav('Today');
+assert.deepEqual(await seen(), [1, 1]);
+const h1 = await p.locator('h1').boundingBox();
+assert.ok(h1.x - (await p.locator('main').boundingBox()).x < 70, 'the title stands on the left');
+await p.getByRole('button', { name: 'Fold in the sidebar' }).click();
+await p.getByRole('button', { name: 'Fold in the details' }).click();
+assert.deepEqual(await seen(), [0, 0]);
+await p.keyboard.press(`${MOD}+b`);
+await p.keyboard.press(`${MOD}+Shift+b`);
+assert.deepEqual(await seen(), [1, 1]);
+// What is being typed in the details is saved before they go.
+await p.locator('.row:not(.is-done) .pick').first().click();
+const noted = await p.locator('aside .f').first().inputValue();
+await p.locator('aside textarea').fill('typed and folded');
+await p.keyboard.press(`${MOD}+Shift+b`);
+await settle(p);
+assert.deepEqual(await seen(), [1, 0]);
+// A reminder is chosen in the details, so they come back.
+await p.keyboard.press('r');
+await settle(p);
+assert.deepEqual(await seen(), [1, 1]);
+assert.equal(await p.locator('aside .f').first().inputValue(), noted);
+assert.equal(await p.locator('aside textarea').inputValue(), 'typed and folded');
+await p.locator('h1').click();
+await nav('Table');
+await p.locator('.btn.details[aria-pressed=true]').waitFor();
+assert.equal(await p.locator('.foldside.at-right').count(), 0);
+await p.keyboard.press(`${MOD}+Shift+b`);
+assert.deepEqual(await seen(), [1, 0]);
+await p.keyboard.press(`${MOD}+Shift+b`);
+ok('both sides fold in and out');
 
 for (const size of [1240, 900, 720]) {
   await p.setViewportSize({ width: size, height: 700 });

@@ -26,6 +26,7 @@ export interface ActionEnv {
   setDialog: (d: Dialog | undefined) => void;
   /** the field for the person someone waits for */
   who: { current: HTMLInputElement | null };
+  showPanel: () => void;
   /** the entry field */
   input: { current: HTMLInputElement | null };
 }
@@ -39,7 +40,7 @@ const dayOf = (b: Bucket): Day | undefined => (b === 'later' ? undefined : b);
 
 /** Everything that can be done with a task or a flow, and what the user is told about it. */
 export function taskActions(env: ActionEnv) {
-  const { store, x, lang, today, settings, change, act, say, once, fmt, view, go, select, openSteps, listing, setDialog, who } = env;
+  const { store, x, lang, today, settings, change, act, say, once, fmt, view, go, select, openSteps, listing, setDialog, who, showPanel } = env;
   const { list, searching, rows } = listing;
 
   /** The task as it is now, after a change or a refresh. */
@@ -81,6 +82,7 @@ export function taskActions(env: ActionEnv) {
     if (!worked || stay) return;
     go({ kind: 'waiting' });
     select(t.file);
+    showPanel();
     focusSoon(() => who.current, 60);
   };
   const cyclePriority = (t: Task) => {
@@ -100,9 +102,8 @@ export function taskActions(env: ActionEnv) {
   const show = (t: Task) => { go(homeOf(t, today)); select(t.file); };
   /** From the table the details open beside it, from everywhere else the list the task is in. */
   const open = (t: Task) => {
-    if (listing.layout !== 'table') { show(t); return; }
-    select(t.file);
-    change({ tableDetails: true });
+    if (listing.layout === 'table') select(t.file); else show(t);
+    showPanel();
   };
 
   // ---------- people who owe something ----------
